@@ -4,6 +4,8 @@ public meta import Lean
 public meta import RadoBoundedness.FourteenLower.ClauseReplay
 public import RadoBoundedness.FourteenLower.Model
 public meta import RadoBoundedness.FourteenLower.Model
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.TerminalCarryTable
 
 /-!
 # Kernel proof reconstruction for the finite four-colour obstruction

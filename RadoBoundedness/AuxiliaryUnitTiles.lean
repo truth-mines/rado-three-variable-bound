@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.CubicRatioColouring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SingletonFifthCharts
 
 /-!
 # Multiplicative tiles for small auxiliary primes
@@ -11,6 +13,7 @@ multiple can be assigned one colour of the first unit digit.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 
@@ -53,11 +56,35 @@ private def rowSafe (p b c : ℕ) (T : Tile) : Bool :=
   T.digits.all (fun u => u%p != 0) &&
     D.all fun v => D.all fun w => (v==0 && w==0) || !neg.contains ((b*v+c*w)%p)
 
-private def verifyRows (p : ℕ) (tiles : List Tile) (nonempty : 0 < tiles.length)
-    (rows : List ℕ) : Bool :=
-  (List.range p).all fun b => (List.range p).all fun c =>
+private def verifyRow (p : ℕ) (tiles : List Tile) (nonempty : 0 < tiles.length)
+    (rows : List ℕ) (b : ℕ) : Bool :=
+  (List.range p).all fun c =>
     (b*c*(1+b)*(1+c)*(b+c)*(1+b+c))%p == 0 ||
       rowSafe p b c (witness tiles nonempty rows b c)
+
+private def verifyRows (p : ℕ) (tiles : List Tile) (nonempty : 0 < tiles.length)
+    (rows : List ℕ) : Bool :=
+  (List.range p).all (verifyRow p tiles nonempty rows)
+
+private theorem all_of_drop_zero {α : Type} {p : α → Bool} {xs : List α}
+    (h : (xs.drop 0).all p = true) : xs.all p = true := by
+  simpa using h
+
+private theorem all_drop_eq_nil {α : Type} {p : α → Bool} {xs : List α} {i : ℕ}
+    (hi : xs.length ≤ i) : (xs.drop i).all p = true := by
+  simp [List.drop_eq_nil_of_le hi]
+
+private theorem all_drop_of_take {α : Type} {p : α → Bool} {xs : List α} {i n j : ℕ}
+    (hj : i + n = j)
+    (h1 : ((xs.drop i).take n).all p = true)
+    (h2 : (xs.drop j).all p = true) :
+    (xs.drop i).all p = true := by
+  subst hj
+  have hsplit : (xs.drop i).take n ++ xs.drop (i + n) = xs.drop i := by
+    have hdrop : (xs.drop i).drop n = xs.drop (i + n) := by simp [List.drop_drop]
+    rw [← hdrop, List.take_append_drop]
+  rw [← hsplit, List.all_append, h1, h2]
+  rfl
 
 private theorem certified_from_rows {p m : ℕ} (hp : 0 < p)
     (tiles : List Tile) (nonempty : 0 < tiles.length) (rows : List ℕ)
@@ -72,7 +99,7 @@ private theorem certified_from_rows {p m : ℕ} (hp : 0 < p)
     have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
     push_cast at hh
     simpa only [ZMod.natCast_zmod_val] using hh
-  simp only [verifyRows,List.all_eq_true,List.mem_range,Bool.or_eq_true,beq_iff_eq] at check
+  simp only [verifyRows,verifyRow,List.all_eq_true,List.mem_range,Bool.or_eq_true,beq_iff_eq] at check
   have hs := (check b.val b.val_lt c.val c.val_lt).resolve_left h
   simp only [rowSafe,Bool.and_eq_true,List.all_eq_true,bne_iff_ne,Bool.or_eq_true,
     beq_iff_eq,Bool.not_eq_true'] at hs
@@ -230,11 +257,19 @@ private def rows29 : List ℕ := [
   87410326493565070875229286980049040441408, 481934346989287367036760789214658335606816, 85070591773643968731034187413770469408, 44026691099963322704514409197647787229184,
   0]
 
+private theorem verify29_0 : (((List.range 29).drop 0).take 8).all (verifyRow 29 tiles29 (by decide) rows29) = true := by decide +kernel
+private theorem verify29_1 : (((List.range 29).drop 8).take 8).all (verifyRow 29 tiles29 (by decide) rows29) = true := by decide +kernel
+private theorem verify29_2 : (((List.range 29).drop 16).take 8).all (verifyRow 29 tiles29 (by decide) rows29) = true := by decide +kernel
+private theorem verify29_3 : (((List.range 29).drop 24).take 8).all (verifyRow 29 tiles29 (by decide) rows29) = true := by decide +kernel
+
 private theorem checked29 : Certified 29 11 tiles29 := by
   apply certified_from_rows (by decide) tiles29 (by decide) rows29
   · unfold Covers
     decide +kernel
-  · decide +kernel
+  · exact all_of_drop_zero <|
+      all_drop_of_take rfl verify29_0 <| all_drop_of_take rfl verify29_1 <|
+      all_drop_of_take rfl verify29_2 <| all_drop_of_take rfl verify29_3 <|
+      all_drop_eq_nil (by simp)
 
 private def tiles31 : List Tile := [
   ⟨[1, 25, 5], [1, 3, 9, 27, 19, 26, 16, 17, 20, 29]⟩,
@@ -258,11 +293,19 @@ private def rows31 : List ℕ := [
   6805647341072912978021663104513597312000, 44602894062189878527098955339026438792675360, 138078466950636961758859331232476839566024768, 2722258936833228752073608196021955855360,
   44605573785667161254833488384428080246030336, 1397922498607242496577812156163850372120576, 0]
 
+private theorem verify31_0 : (((List.range 31).drop 0).take 8).all (verifyRow 31 tiles31 (by decide) rows31) = true := by decide +kernel
+private theorem verify31_1 : (((List.range 31).drop 8).take 8).all (verifyRow 31 tiles31 (by decide) rows31) = true := by decide +kernel
+private theorem verify31_2 : (((List.range 31).drop 16).take 8).all (verifyRow 31 tiles31 (by decide) rows31) = true := by decide +kernel
+private theorem verify31_3 : (((List.range 31).drop 24).take 8).all (verifyRow 31 tiles31 (by decide) rows31) = true := by decide +kernel
+
 private theorem checked31 : Certified 31 11 tiles31 := by
   apply certified_from_rows (by decide) tiles31 (by decide) rows31
   · unfold Covers
     decide +kernel
-  · decide +kernel
+  · exact all_of_drop_zero <|
+      all_drop_of_take rfl verify31_0 <| all_drop_of_take rfl verify31_1 <|
+      all_drop_of_take rfl verify31_2 <| all_drop_of_take rfl verify31_3 <|
+      all_drop_eq_nil (by simp)
 
 private def tiles37 : List Tile := [
   ⟨[1, 31, 36, 6], [1, 2, 4, 8, 16, 32, 27, 17, 34]⟩,
@@ -298,11 +341,20 @@ private def rows37 : List ℕ := [
   798045859588332705618144120087504354350683949891744, 262019844699561391356699665102638853113327837864004800, 193760086745495595534976049387618611637627725597900864, 102001350989044030314373445107928472116334757785174016,
   0]
 
+private theorem verify37_0 : (((List.range 37).drop 0).take 8).all (verifyRow 37 tiles37 (by decide) rows37) = true := by decide +kernel
+private theorem verify37_1 : (((List.range 37).drop 8).take 8).all (verifyRow 37 tiles37 (by decide) rows37) = true := by decide +kernel
+private theorem verify37_2 : (((List.range 37).drop 16).take 8).all (verifyRow 37 tiles37 (by decide) rows37) = true := by decide +kernel
+private theorem verify37_3 : (((List.range 37).drop 24).take 8).all (verifyRow 37 tiles37 (by decide) rows37) = true := by decide +kernel
+private theorem verify37_4 : (((List.range 37).drop 32).take 8).all (verifyRow 37 tiles37 (by decide) rows37) = true := by decide +kernel
+
 private theorem checked37 : Certified 37 11 tiles37 := by
   apply certified_from_rows (by decide) tiles37 (by decide) rows37
   · unfold Covers
     decide +kernel
-  · decide +kernel
+  · exact all_of_drop_zero <|
+      all_drop_of_take rfl verify37_0 <| all_drop_of_take rfl verify37_1 <|
+      all_drop_of_take rfl verify37_2 <| all_drop_of_take rfl verify37_3 <|
+      all_drop_of_take rfl verify37_4 <| all_drop_eq_nil (by simp)
 
 private def tiles41 : List Tile := [
   ⟨[1, 32, 40, 9], [1, 6, 36, 11, 25, 27, 39, 29, 10, 19]⟩,
@@ -336,11 +388,22 @@ private def rows41 : List ℕ := [
   6332319471189514202236418069552431341381543181219786719264, 1620039350099355877631831359204148422531273823885056802848, 53410582483666841061675106139775025876195775727952131522592, 51786090817903725175290835756135460299729062234791958577152,
   0]
 
+private theorem verify41_0 : (((List.range 41).drop 0).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+private theorem verify41_1 : (((List.range 41).drop 7).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+private theorem verify41_2 : (((List.range 41).drop 14).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+private theorem verify41_3 : (((List.range 41).drop 21).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+private theorem verify41_4 : (((List.range 41).drop 28).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+private theorem verify41_5 : (((List.range 41).drop 35).take 7).all (verifyRow 41 tiles41 (by decide) rows41) = true := by decide +kernel
+
 private theorem checked41 : Certified 41 11 tiles41 := by
   apply certified_from_rows (by decide) tiles41 (by decide) rows41
   · unfold Covers
     decide +kernel
-  · decide +kernel
+  · exact all_of_drop_zero <|
+      all_drop_of_take rfl verify41_0 <| all_drop_of_take rfl verify41_1 <|
+      all_drop_of_take rfl verify41_2 <| all_drop_of_take rfl verify41_3 <|
+      all_drop_of_take rfl verify41_4 <| all_drop_of_take rfl verify41_5 <|
+      all_drop_eq_nil (by simp)
 
 end AuxiliaryUnitTiles
 

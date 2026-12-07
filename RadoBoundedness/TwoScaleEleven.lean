@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.ArchimedeanColoring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.MainBound
 
 /-!
 # Two logarithmic scales in eleven colours

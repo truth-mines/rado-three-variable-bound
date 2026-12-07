@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Tactic
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.CoprimePairPolynomial
 
 /-!
 # Carry states for angular sections at three and five
@@ -11,6 +13,7 @@ The terminal digit is read after all active arguments have started.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 @[expose] public section
 
 namespace RadoBoundedness.TerminalSection
@@ -200,10 +203,117 @@ def test (b : Base) (l : Layer) (d : LowDigits) : Bool :=
     if (l.a=.absent → x=0) ∧ (l.b=.absent → y=0) ∧ (l.c=.absent → z=0)
     then testOutput b false l d x y z ((l.k+x+z)/b.p) else true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+private theorem all_of_drop_zero {α : Type} {p : α → Bool} {xs : List α}
+    (h : (xs.drop 0).all p = true) : xs.all p = true := by
+  simpa using h
+
+private theorem all_drop_eq_nil {α : Type} {p : α → Bool} {xs : List α} {i : ℕ}
+    (hi : xs.length ≤ i) : (xs.drop i).all p = true := by
+  simp [List.drop_eq_nil_of_le hi]
+
+private theorem all_drop_of_take {α : Type} {p : α → Bool} {xs : List α} {i n j : ℕ}
+    (hj : i + n = j)
+    (h1 : ((xs.drop i).take n).all p = true)
+    (h2 : (xs.drop j).all p = true) :
+    (xs.drop i).all p = true := by
+  subst hj
+  have hsplit : (xs.drop i).take n ++ xs.drop (i + n) = xs.drop i := by
+    have hdrop : (xs.drop i).drop n = xs.drop (i + n) := by simp [List.drop_drop]
+    rw [← hdrop, List.take_append_drop]
+  rw [← hsplit, List.all_append, h1, h2]
+  rfl
+
+private theorem all_of_flatMap {α β γ : Type} {f : α → List β} {g : α → β → γ}
+    {p : γ → Bool} {xs : List α}
+    (h : (xs.flatMap fun a => (f a).map (g a)).all p = true) :
+    xs.all (fun a => (f a).all (fun b => p (g a b))) = true := by
+  rw [List.all_eq_true] at h ⊢
+  intro a ha
+  rw [List.all_eq_true]
+  intro b hb
+  exact h (g a b) (List.mem_flatMap.mpr ⟨a, ha, List.mem_map.mpr ⟨b, hb, rfl⟩⟩)
+
+private def flatThree : List (Layer × LowDigits) :=
+  threeGroups.flatMap fun row => row.2.map fun d => (row.1, d)
+
+private def testEntry (b : Base) (entry : Layer × LowDigits) : Bool :=
+  test b entry.1 entry.2
+
+private def testRow (b : Base) (row : Layer × List LowDigits) : Bool :=
+  row.2.all (test b row.1)
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+private theorem three_checked_0 : ((flatThree.drop 0).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_1 : ((flatThree.drop 30).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_2 : ((flatThree.drop 60).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_3 : ((flatThree.drop 90).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_4 : ((flatThree.drop 120).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_5 : ((flatThree.drop 150).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_6 : ((flatThree.drop 180).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_7 : ((flatThree.drop 210).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_8 : ((flatThree.drop 240).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_9 : ((flatThree.drop 270).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_10 : ((flatThree.drop 300).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_11 : ((flatThree.drop 330).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_12 : ((flatThree.drop 360).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_13 : ((flatThree.drop 390).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_14 : ((flatThree.drop 420).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_15 : ((flatThree.drop 450).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_16 : ((flatThree.drop 480).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_17 : ((flatThree.drop 510).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_18 : ((flatThree.drop 540).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_19 : ((flatThree.drop 570).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_20 : ((flatThree.drop 600).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_21 : ((flatThree.drop 630).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_22 : ((flatThree.drop 660).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_23 : ((flatThree.drop 690).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_24 : ((flatThree.drop 720).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_25 : ((flatThree.drop 750).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_26 : ((flatThree.drop 780).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_27 : ((flatThree.drop 810).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_28 : ((flatThree.drop 840).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_29 : ((flatThree.drop 870).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_30 : ((flatThree.drop 900).take 30).all (testEntry .ternary) = true := by decide +kernel
+private theorem three_checked_31 : ((flatThree.drop 930).take 30).all (testEntry .ternary) = true := by decide +kernel
+
+private theorem flatThree_checked : flatThree.all (testEntry .ternary) = true :=
+  all_of_drop_zero <|
+    all_drop_of_take rfl three_checked_0 <| all_drop_of_take rfl three_checked_1 <|
+    all_drop_of_take rfl three_checked_2 <| all_drop_of_take rfl three_checked_3 <|
+    all_drop_of_take rfl three_checked_4 <| all_drop_of_take rfl three_checked_5 <|
+    all_drop_of_take rfl three_checked_6 <| all_drop_of_take rfl three_checked_7 <|
+    all_drop_of_take rfl three_checked_8 <| all_drop_of_take rfl three_checked_9 <|
+    all_drop_of_take rfl three_checked_10 <| all_drop_of_take rfl three_checked_11 <|
+    all_drop_of_take rfl three_checked_12 <| all_drop_of_take rfl three_checked_13 <|
+    all_drop_of_take rfl three_checked_14 <| all_drop_of_take rfl three_checked_15 <|
+    all_drop_of_take rfl three_checked_16 <| all_drop_of_take rfl three_checked_17 <|
+    all_drop_of_take rfl three_checked_18 <| all_drop_of_take rfl three_checked_19 <|
+    all_drop_of_take rfl three_checked_20 <| all_drop_of_take rfl three_checked_21 <|
+    all_drop_of_take rfl three_checked_22 <| all_drop_of_take rfl three_checked_23 <|
+    all_drop_of_take rfl three_checked_24 <| all_drop_of_take rfl three_checked_25 <|
+    all_drop_of_take rfl three_checked_26 <| all_drop_of_take rfl three_checked_27 <|
+    all_drop_of_take rfl three_checked_28 <| all_drop_of_take rfl three_checked_29 <|
+    all_drop_of_take rfl three_checked_30 <| all_drop_of_take rfl three_checked_31 <|
+    all_drop_eq_nil (by decide)
+
+private theorem five_checked_0 : ((fiveGroups.drop 0).take 5).all (testRow .quinary) = true := by decide +kernel
+private theorem five_checked_1 : ((fiveGroups.drop 5).take 5).all (testRow .quinary) = true := by decide +kernel
+private theorem five_checked_2 : ((fiveGroups.drop 10).take 5).all (testRow .quinary) = true := by decide +kernel
+private theorem five_checked_3 : ((fiveGroups.drop 15).take 5).all (testRow .quinary) = true := by decide +kernel
+private theorem five_checked_4 : ((fiveGroups.drop 20).take 5).all (testRow .quinary) = true := by decide +kernel
+private theorem five_checked_5 : ((fiveGroups.drop 25).take 5).all (testRow .quinary) = true := by decide +kernel
+
 private theorem table_checked (b : Base) : ((groups b).all fun row => row.2.all (test b row.1)) = true := by
-  cases b <;> decide +kernel
+  cases b
+  · exact all_of_flatMap (f := Prod.snd) (g := fun row d => (row.1, d))
+      (p := testEntry .ternary) flatThree_checked
+  · exact all_of_drop_zero <|
+      all_drop_of_take rfl five_checked_0 <| all_drop_of_take rfl five_checked_1 <|
+      all_drop_of_take rfl five_checked_2 <| all_drop_of_take rfl five_checked_3 <|
+      all_drop_of_take rfl five_checked_4 <| all_drop_of_take rfl five_checked_5 <|
+      all_drop_eq_nil (by decide)
 
 private theorem checked {b : Base} {l : Layer} {d : LowDigits} (hr : reachable b l d=true) : test b l d=true := by
   obtain ⟨row,hm,hy⟩ := List.any_eq_true.mp hr

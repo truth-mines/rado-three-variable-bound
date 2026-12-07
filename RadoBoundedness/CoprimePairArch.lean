@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.CoefficientHeight
 public import RadoBoundedness.CoprimePairPolynomial
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SingletonTransversals
 
 /-! # Archimedean estimate for a coprime pair of coefficients -/
 

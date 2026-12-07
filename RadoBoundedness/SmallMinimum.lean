@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.CoefficientHeight
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SingletonTransversalTables
 
 /-!
 # Eleven colours for a small minimum coefficient
@@ -18,6 +20,7 @@ of its factors and `R ∣ D^20` before checking the resulting pairs.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 
 @[expose] public section
 
@@ -249,35 +252,132 @@ private theorem gap_bound {a b c H D : ℤ} (ha : 0 < a) (hab : a ≤ b)
         nlinarith [mul_le_mul_of_nonneg_left hw (sq_nonneg a)]
       omega
 
-private def checkedMinimum (s D : ℕ) : Bool :=
-  checkRange (D + 1) (fun n => checkedGap s n && checkedGap s (-(n : ℤ))) &&
-    checkRange (s + s ^ 2 + 1) (fun a => checkRange (s + s ^ 2 + 1) (fun b =>
-      decide (¬ possible a b s)))
+private def checkInterval (lo : ℕ) : ℕ → (ℕ → Bool) → Bool
+  | 0, _ => true
+  | len + 1, f => f (lo + len) && checkInterval lo len f
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+private theorem checkRange_of_interval {lo len : ℕ} {f : ℕ → Bool}
+    (h1 : checkRange lo f = true)
+    (h2 : checkInterval lo len f = true) :
+    checkRange (lo + len) f = true := by
+  induction len with
+  | zero => exact h1
+  | succ len ih =>
+    simp only [checkInterval, Bool.and_eq_true] at h2
+    change f (lo + len) && checkRange (lo + len) f = true
+    rw [h2.1, ih h2.2]
+    rfl
+
+private def checkedGapBoth (s n : ℕ) : Bool :=
+  checkedGap s n && checkedGap s (-(n : ℤ))
+
+private def checkedPairsRow (s a : ℕ) : Bool :=
+  checkRange (s + s ^ 2 + 1) (fun b => decide (¬ possible a b s))
+
+private def checkedMinimum (s D : ℕ) : Bool :=
+  checkRange (D + 1) (checkedGapBoth s) &&
+    checkRange (s + s ^ 2 + 1) (checkedPairsRow s)
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
 private theorem checked_one : checkedMinimum 1 14 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked_two : checkedMinimum 2 47 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem checked_three : checkedMinimum 3 97 = true := by decide +kernel
 
+private theorem c4_g0 : checkInterval 0 30 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_g1 : checkInterval 30 30 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_g2 : checkInterval 60 30 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_g3 : checkInterval 90 30 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_g4 : checkInterval 120 30 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_g5 : checkInterval 150 13 (checkedGapBoth 4) = true := by decide +kernel
+private theorem c4_p : checkRange 21 (checkedPairsRow 4) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checked_four : checkedMinimum 4 162 = true := by decide +kernel
+private theorem checked_four : checkedMinimum 4 162 = true := by
+  have hg : checkRange 163 (checkedGapBoth 4) = true :=
+    checkRange_of_interval (lo := 150) (len := 13)
+      (checkRange_of_interval (lo := 120) (len := 30)
+        (checkRange_of_interval (lo := 90) (len := 30)
+          (checkRange_of_interval (lo := 60) (len := 30)
+            (checkRange_of_interval (lo := 30) (len := 30)
+              (checkRange_of_interval (lo := 0) (len := 30) rfl c4_g0)
+              c4_g1) c4_g2) c4_g3) c4_g4) c4_g5
+  exact Bool.and_eq_true_iff.mpr ⟨hg, c4_p⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checked_five : checkedMinimum 5 242 = true := by decide +kernel
+private theorem c5_g0 : checkInterval 0 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g1 : checkInterval 25 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g2 : checkInterval 50 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g3 : checkInterval 75 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g4 : checkInterval 100 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g5 : checkInterval 125 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g6 : checkInterval 150 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g7 : checkInterval 175 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g8 : checkInterval 200 25 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_g9 : checkInterval 225 18 (checkedGapBoth 5) = true := by decide +kernel
+private theorem c5_p : checkRange 31 (checkedPairsRow 5) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem checked_six : checkedMinimum 6 336 = true := by decide +kernel
+private theorem checked_five : checkedMinimum 5 242 = true := by
+  have hg : checkRange 243 (checkedGapBoth 5) = true :=
+    checkRange_of_interval (lo := 225) (len := 18)
+      (checkRange_of_interval (lo := 200) (len := 25)
+        (checkRange_of_interval (lo := 175) (len := 25)
+          (checkRange_of_interval (lo := 150) (len := 25)
+            (checkRange_of_interval (lo := 125) (len := 25)
+              (checkRange_of_interval (lo := 100) (len := 25)
+                (checkRange_of_interval (lo := 75) (len := 25)
+                  (checkRange_of_interval (lo := 50) (len := 25)
+                    (checkRange_of_interval (lo := 25) (len := 25)
+                      (checkRange_of_interval (lo := 0) (len := 25) rfl c5_g0)
+                      c5_g1) c5_g2) c5_g3) c5_g4) c5_g5) c5_g6) c5_g7) c5_g8) c5_g9
+  exact Bool.and_eq_true_iff.mpr ⟨hg, c5_p⟩
+
+private theorem c6_g0 : checkInterval 0 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g1 : checkInterval 20 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g2 : checkInterval 40 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g3 : checkInterval 60 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g4 : checkInterval 80 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g5 : checkInterval 100 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g6 : checkInterval 120 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g7 : checkInterval 140 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g8 : checkInterval 160 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g9 : checkInterval 180 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g10 : checkInterval 200 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g11 : checkInterval 220 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g12 : checkInterval 240 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g13 : checkInterval 260 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g14 : checkInterval 280 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g15 : checkInterval 300 20 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_g16 : checkInterval 320 17 (checkedGapBoth 6) = true := by decide +kernel
+private theorem c6_p0 : checkInterval 0 22 (checkedPairsRow 6) = true := by decide +kernel
+private theorem c6_p1 : checkInterval 22 21 (checkedPairsRow 6) = true := by decide +kernel
+
+private theorem checked_six : checkedMinimum 6 336 = true := by
+  have hg : checkRange 337 (checkedGapBoth 6) = true :=
+    checkRange_of_interval (lo := 320) (len := 17)
+      (checkRange_of_interval (lo := 300) (len := 20)
+        (checkRange_of_interval (lo := 280) (len := 20)
+          (checkRange_of_interval (lo := 260) (len := 20)
+            (checkRange_of_interval (lo := 240) (len := 20)
+              (checkRange_of_interval (lo := 220) (len := 20)
+                (checkRange_of_interval (lo := 200) (len := 20)
+                  (checkRange_of_interval (lo := 180) (len := 20)
+                    (checkRange_of_interval (lo := 160) (len := 20)
+                      (checkRange_of_interval (lo := 140) (len := 20)
+                        (checkRange_of_interval (lo := 120) (len := 20)
+                          (checkRange_of_interval (lo := 100) (len := 20)
+                            (checkRange_of_interval (lo := 80) (len := 20)
+                              (checkRange_of_interval (lo := 60) (len := 20)
+                                (checkRange_of_interval (lo := 40) (len := 20)
+                                  (checkRange_of_interval (lo := 20) (len := 20)
+                                    (checkRange_of_interval (lo := 0) (len := 20) rfl c6_g0)
+                                    c6_g1) c6_g2) c6_g3) c6_g4) c6_g5) c6_g6) c6_g7) c6_g8)
+                      c6_g9) c6_g10) c6_g11) c6_g12) c6_g13) c6_g14) c6_g15) c6_g16
+  have hp : checkRange 43 (checkedPairsRow 6) = true :=
+    checkRange_of_interval (lo := 22) (len := 21)
+      (checkRange_of_interval (lo := 0) (len := 22) rfl c6_p0) c6_p1
+  exact Bool.and_eq_true_iff.mpr ⟨hg, hp⟩
 
 private theorem smallMinimum_of_check {a b c : ℤ} {s H D : ℕ} (ha : 0 < a)
     (hab : a ≤ b) (hc : 0 < c) (hn : NonRadoThree a b (-c))

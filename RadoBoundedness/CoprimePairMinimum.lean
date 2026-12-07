@@ -3,6 +3,8 @@ module
 public import RadoBoundedness.CoprimePairArch
 public import RadoBoundedness.SmallMinimum
 public import RadoBoundedness.PairDivisibility
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryPrime71
 
 /-!
 # Eleven colours from a coprime pair containing a largest coefficient

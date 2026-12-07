@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.SingletonTransversals
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.CoprimePairArch
 
 /-!
 # Unit sections at two and five

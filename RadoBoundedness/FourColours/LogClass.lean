@@ -4,6 +4,8 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import RadoBoundedness.FourColours.Basic
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.PositiveTransfer
 
 /-!
 # Colourings by the Number of Digits

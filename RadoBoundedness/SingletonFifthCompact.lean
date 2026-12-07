@@ -6,6 +6,8 @@ public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourteenLower.ClauseReplay
 
 /-!
 # A rational interval proof on the middle range of coefficient ratios

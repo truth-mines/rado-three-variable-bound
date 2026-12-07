@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.AngularBlockSections
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryPrime73
 
 /-!
 # Signed angular-digit tables

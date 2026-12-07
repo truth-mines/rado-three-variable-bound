@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.TerminalCarryTable
 public import RadoBoundedness.AngularBlockSections
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SignedDigitTables
 
 /-!
 # Extending the finite carry check to all powers of three and five

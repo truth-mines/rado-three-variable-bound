@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.SmallMinimum
 public import RadoBoundedness.SingletonMinimum
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryPrime79
 
 /-!
 # Eleven colours for primitive equations with restricted prime powers

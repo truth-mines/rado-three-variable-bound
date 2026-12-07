@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.TwoScaleEleven
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourColours.Certificates
 
 /-!
 # Coordinates for the two logarithmic scales

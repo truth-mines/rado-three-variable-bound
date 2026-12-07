@@ -3,6 +3,8 @@ module
 public import RadoBoundedness.PadicColoring
 public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.Data.Nat.Squarefree
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.ArchimedeanColoring
 
 /-!
 # A radical divisibility for pairs of coefficients

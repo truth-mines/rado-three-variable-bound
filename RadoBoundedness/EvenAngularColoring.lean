@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.Nat.Totient
 public import RadoBoundedness.PadicColoring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourColours.Basic
 
 /-!
 # Two angular colours at the prime two

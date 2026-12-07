@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.ValuationBlocks
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.CoefficientHeight
 
 /-!
 # Digit conditions for angular sections

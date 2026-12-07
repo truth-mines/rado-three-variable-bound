@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.FourColours.Certificates
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AngularBlockSections
 
 /-!
 # No Non-Regular Equation with Coefficients up to 8 Is 4-Regular

@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.SignedSectionArithmetic
 public import RadoBoundedness.UnitSections
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryPrime61
 
 /-! # A section of the units modulo a prime cube -/
 

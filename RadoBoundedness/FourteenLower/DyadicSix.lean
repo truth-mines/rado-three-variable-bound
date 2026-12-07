@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.FourColours.PadicClass
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.ValuationBlocks
 
 /-!
 # Six dyadic colours for x + 14y = 2z

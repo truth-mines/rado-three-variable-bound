@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.Defs
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.PadicColoring
 
 /-!
 # Four Colours for Small Coefficients: Shared Notions

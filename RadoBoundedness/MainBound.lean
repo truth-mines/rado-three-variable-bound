@@ -10,6 +10,8 @@ public import Mathlib.Tactic.Zify
 public import RadoBoundedness.Defs
 public import RadoBoundedness.PadicColoring
 public import RadoBoundedness.ArchimedeanColoring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourColours.LogClass
 
 /-!
 # Main Bound: Every Non-Rado Three-Variable Linear Equation Is 12-Colourable

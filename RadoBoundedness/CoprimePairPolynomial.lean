@@ -6,6 +6,8 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryDigitCertificate
 
 /-!
 # Polynomial inequalities for a coprime pair
@@ -18,6 +20,7 @@ checked to bound its absolute value.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 
 @[expose] public section
 
@@ -85,12 +88,45 @@ private theorem value_mul (p q : ℝ) (a b : Poly) :
   horner_times (f := horner (fun n : ℤ => (n : ℝ)) q) (z := []) rfl (horner_plus (fun _ _ => Int.cast_add ..) q)
     (horner_times Int.cast_zero (fun _ _ => Int.cast_add ..) (fun _ _ => Int.cast_mul ..) q) p a b
 
+private def pNeg : Poly → Poly := List.map (List.map (-·))
+
+private def pPow (a : Poly) : ℕ → Poly
+  | 0 => [[1]]
+  | 1 => a
+  | 2 => pMul a a
+  | 3 => pMul (pMul a a) a
+  | 4 => let q := pMul a a; pMul q q
+  | 5 => let q := pMul a a; pMul (pMul q q) a
+  | n + 1 => pMul (pPow a n) a
+
+private theorem value_pNeg (p q : ℝ) (a : Poly) :
+    value p q (pNeg a) = -value p q a := by
+  have h1 : ∀ row : List ℤ, horner (fun n : ℤ => (n : ℝ)) q (row.map (-·)) =
+      (-1 : ℝ) * horner (fun n : ℤ => (n : ℝ)) q row :=
+    horner_map q (-1) (-·) (fun n => by simp)
+  have h2 := horner_map p (-1) (List.map (-·)) h1 a
+  simpa [value, pNeg] using h2
+
+private theorem value_pPow (p q : ℝ) (a : Poly) (n : ℕ) :
+    value p q (pPow a n) = value p q a ^ n := by
+  induction n with
+  | zero => simp [pPow, value, horner]
+  | succ n ih =>
+    match n with
+    | 0 => simp [pPow]
+    | 1 => simp [pPow, value_mul, pow_two]
+    | 2 => simp [pPow, value_mul]; ring
+    | 3 => simp [pPow, value_mul]; ring
+    | 4 => simp [pPow, value_mul]; ring
+    | n + 5 => simp [pPow, value_mul, ih, pow_succ]
+
 private inductive Expr
   | lit (n : ℤ)
   | x
   | y
   | plus (a b : Expr)
   | times (a b : Expr)
+  | pow (a : Expr) (n : ℕ)
   deriving Inhabited
 
 private instance : Add Expr := ⟨Expr.plus⟩
@@ -98,10 +134,7 @@ private instance : Mul Expr := ⟨Expr.times⟩
 private instance : Neg Expr := ⟨fun a => Expr.lit (-1) * a⟩
 private instance : Sub Expr := ⟨fun a b => a + -b⟩
 private instance (n : ℕ) : OfNat Expr n := ⟨Expr.lit n⟩
-private def epow (a : Expr) : ℕ → Expr
-  | 0 => 1
-  | n+1 => epow a n * a
-private instance : HPow Expr ℕ Expr := ⟨epow⟩
+private instance : HPow Expr ℕ Expr := ⟨Expr.pow⟩
 
 private def coeffs : Expr → Poly
   | .lit n => [[n]]
@@ -109,6 +142,7 @@ private def coeffs : Expr → Poly
   | .y => [[0,1]]
   | .plus a b => pAdd (coeffs a) (coeffs b)
   | .times a b => pMul (coeffs a) (coeffs b)
+  | .pow a n => pPow (coeffs a) n
 
 private def eval (p q : ℝ) : Expr → ℝ
   | .lit n => n
@@ -116,6 +150,7 @@ private def eval (p q : ℝ) : Expr → ℝ
   | .y => q
   | .plus a b => eval p q a + eval p q b
   | .times a b => eval p q a * eval p q b
+  | .pow a n => eval p q a ^ n
 
 private theorem coeffs_spec (e : Expr) (p q : ℝ) :
     value p q (coeffs e) = eval p q e := by
@@ -123,6 +158,7 @@ private theorem coeffs_spec (e : Expr) (p q : ℝ) :
   | lit _ | x | y => simp [coeffs, value, horner, eval]
   | plus a b ha hb => simp only [coeffs, value_add, eval, ha, hb]
   | times a b ha hb => simp only [coeffs, value_mul, eval, ha, hb]
+  | pow a n ha => simp only [coeffs, value_pPow, eval, ha]
 
 private theorem horner_nonneg {α : Type} {f : α → ℝ} (t : ℝ) (ht : 0 ≤ t)
     (xs : List α) (h : ∀ x ∈ xs, 0 ≤ f x) : 0 ≤ horner f t xs := by
@@ -131,12 +167,11 @@ private theorem horner_nonneg {α : Type} {f : α → ℝ} (t : ℝ) (ht : 0 ≤
   | cons x xs ih =>
     exact add_nonneg (h x (by simp)) (mul_nonneg ht (ih (fun y hy => h y (by simp [hy]))))
 
-private def positiveCoeffs (e : Expr) : Bool :=
-  (coeffs e).all fun a => a.all fun n => decide (0 ≤ n)
+private def positivePoly (P : Poly) : Bool :=
+  P.all fun a => a.all fun n => decide (0 ≤ n)
 
-private theorem positiveCoeffs_spec {e : Expr} (h : positiveCoeffs e = true)
-    {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : 0 ≤ eval p q e := by
-  rw [← coeffs_spec]
+private theorem positivePoly_spec {P : Poly} (h : positivePoly P = true)
+    {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : 0 ≤ value p q P := by
   apply horner_nonneg p hp
   intro row hr
   apply horner_nonneg q hq
@@ -144,12 +179,10 @@ private theorem positiveCoeffs_spec {e : Expr} (h : positiveCoeffs e = true)
   have h' := List.all_eq_true.mp (List.all_eq_true.mp h row hr) n hn
   exact_mod_cast (of_decide_eq_true h' : 0 ≤ n)
 
-private def signTests (s u v w U V W : Expr) : Expr × Expr :=
-  let L := 61*U^3*(V*W)^5
-  let R := s^2*((u+v)*(u+w))^3*(u+v+w)^5
-  (L+R, L-R)
-
-private def both (e : Expr × Expr) : Bool := positiveCoeffs e.1 && positiveCoeffs e.2
+private def checkPair (s u v w U V W : Expr) : Bool :=
+  let lc := coeffs (61*U^3*(V*W)^5)
+  let rc := coeffs (s^2*((u+v)*(u+w))^3*(u+v+w)^5)
+  positivePoly (pAdd lc rc) && positivePoly (pAdd lc (pNeg rc))
 
 private theorem eval_add (p q : ℝ) (a b : Expr) : eval p q (a+b) = eval p q a + eval p q b := rfl
 private theorem eval_mul (p q : ℝ) (a b : Expr) : eval p q (a*b) = eval p q a * eval p q b := rfl
@@ -162,21 +195,18 @@ private theorem eval_sub (p q : ℝ) (a b : Expr) : eval p q (a-b) = eval p q a 
 private theorem eval_nat (p q : ℝ) (n : ℕ) :
     eval p q (OfNat.ofNat n) = n := by change ((n:ℤ):ℝ) = _; simp
 private theorem eval_pow (p q : ℝ) (a : Expr) (n : ℕ) :
-    eval p q (a^n) = eval p q a ^ n := by
-  induction n with
-  | zero => change ((1:ℤ):ℝ) = _; simp
-  | succ n ih =>
-    change eval p q (a^n * a) = _
-    rw [eval_mul, ih, pow_succ]
+    eval p q (a^n) = eval p q a ^ n := rfl
 
-private theorem signTests_spec {s u v w U V W : Expr} (h : both (signTests s u v w U V W) = true)
+private theorem signTests_spec {s u v w U V W : Expr} (h : checkPair s u v w U V W = true)
     {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hU : eval p q U = |eval p q u|)
     (hV : eval p q V = |eval p q v|) (hW : eval p q W = |eval p q w|) :
     pairArchIneq (eval p q s) (eval p q u) (eval p q v) (eval p q w) := by
   obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp h
-  have h₁ := positiveCoeffs_spec hl hp hq
-  have h₂ := positiveCoeffs_spec hr hp hq
-  simp only [signTests, eval_add, eval_mul, eval_sub, eval_nat, eval_pow, hU,hV,hW] at h₁ h₂
+  have h₁ := positivePoly_spec hl hp hq
+  have h₂ := positivePoly_spec hr hp hq
+  rw [value_add, coeffs_spec, coeffs_spec] at h₁
+  rw [value_add, value_pNeg, coeffs_spec, coeffs_spec] at h₂
+  simp only [eval_add, eval_mul, eval_pow, hU, hV, hW] at h₁ h₂
   rw [show eval p q 61 = 61 by change ((61 : ℤ):ℝ) = 61; norm_num] at h₁ h₂
   have hmod : |(eval p q s)^2*((eval p q u+eval p q v)*(eval p q u+eval p q w))^3*
       (eval p q u+eval p q v+eval p q w)^5| ≤
@@ -218,16 +248,44 @@ private def checkRegion (region : Region) : Bool :=
   let (a,b,c) := triple region Expr.x Expr.y 1
   match region with
   | .below =>
-    both (signTests a a b (-c) a b c) && both (signTests a b a (-c) b a c)
+    checkPair a a b (-c) a b c && checkPair a b a (-c) b a c
   | .between =>
-    both (signTests a a b (-c) a b c) && both (signTests a (-c) a b c a b)
+    checkPair a a b (-c) a b c && checkPair a (-c) a b c a b
   | .above =>
-    both (signTests c a b (-c) a b c) && both (signTests c (-c) a b c a b)
+    checkPair c a b (-c) a b c && checkPair c (-c) a b c a b
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
+set_option maxRecDepth 8192
+set_option maxHeartbeats 2400000
+
+private theorem below_1 :
+    let (a,b,c) := triple .below Expr.x Expr.y 1
+    checkPair a a b (-c) a b c = true := by decide +kernel
+
+private theorem below_2 :
+    let (a,b,c) := triple .below Expr.x Expr.y 1
+    checkPair a b a (-c) b a c = true := by decide +kernel
+
+private theorem between_1 :
+    let (a,b,c) := triple .between Expr.x Expr.y 1
+    checkPair a a b (-c) a b c = true := by decide +kernel
+
+private theorem between_2 :
+    let (a,b,c) := triple .between Expr.x Expr.y 1
+    checkPair a (-c) a b c a b = true := by decide +kernel
+
+private theorem above_1 :
+    let (a,b,c) := triple .above Expr.x Expr.y 1
+    checkPair c a b (-c) a b c = true := by decide +kernel
+
+private theorem above_2 :
+    let (a,b,c) := triple .above Expr.x Expr.y 1
+    checkPair c (-c) a b c a b = true := by decide +kernel
+
 private theorem regions_checked (region : Region) : checkRegion region = true := by
-  cases region <;> decide +kernel
+  cases region
+  · exact Bool.and_eq_true_iff.mpr ⟨below_1, below_2⟩
+  · exact Bool.and_eq_true_iff.mpr ⟨between_1, between_2⟩
+  · exact Bool.and_eq_true_iff.mpr ⟨above_1, above_2⟩
 
 private def conclusions (region : Region) (a b c : ℝ) : Prop :=
   match region with

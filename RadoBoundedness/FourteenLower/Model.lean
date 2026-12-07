@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.PositiveTransfer
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.EvenAngularColoring
 
 /-!
 # The finite augmented obstruction for x + 14y = 2z

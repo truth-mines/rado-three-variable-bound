@@ -3,6 +3,8 @@ module
 meta import RadoBoundedness.FourteenLower.Replay
 public import RadoBoundedness.FourteenLower.Model
 public import RadoBoundedness.MainBound
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SharedCancellation
 
 /-!
 # Four colours force a positive solution to x + 14y = 2z

@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.PadicColoring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourColours.PadicClass
 
 /-!
 # Pair divisibility for eleven colours

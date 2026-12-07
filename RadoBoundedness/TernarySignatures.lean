@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Tactic.LinearCombination
 public import RadoBoundedness.PadicColoring
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourteenLower.Model
 
 /-!
 # Eleven-colour tables for ternary unit parts modulo 27

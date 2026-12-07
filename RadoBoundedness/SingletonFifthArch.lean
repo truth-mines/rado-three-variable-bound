@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.SingletonFifthWindows
 public import RadoBoundedness.CoefficientHeight
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.ElevenColours
 
 /-!
 # Three-quarters singleton slope and the Archimedean bounds

@@ -9,6 +9,8 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import RadoBoundedness.Defs
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SignedSectionArithmetic
 
 /-!
 # Two-Base Product and Logarithmic 12-Colouring Lemmas

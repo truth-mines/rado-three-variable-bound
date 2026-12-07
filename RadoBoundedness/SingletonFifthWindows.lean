@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.SingletonFifthCharts
 public import RadoBoundedness.SingletonFifthCompact
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryUnitTiles
 
 /-!
 # The compact range and the two limiting ranges of the coefficient ratios

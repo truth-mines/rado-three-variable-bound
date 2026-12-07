@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.ArchimedeanColoring
 public import RadoBoundedness.PairDivisibility
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.TernarySignatures
 
 /-!
 # A finite coefficient-height sieve at eleven colours

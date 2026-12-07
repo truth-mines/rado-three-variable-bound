@@ -6,6 +6,8 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 public import RadoBoundedness.PadicColoring
 public import RadoBoundedness.FourColours.Basic
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AbcDivisibility
 
 /-!
 # Colourings by `p`-adic Classes: a Checkable Certificate

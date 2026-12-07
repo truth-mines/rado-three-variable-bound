@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.AngularBlockSections
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.CoprimePairMinimum
 
 /-!
 # Finite angular lifts at five and seven
@@ -11,6 +13,7 @@ avoid both binary and ternary cancellation.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
 
@@ -124,8 +127,42 @@ private lemma checked_of_rows {q : ℕ} {rows : List (List ℕ)}
   · intro r s
     exact (row r).2 s.val s.isLt
 
+private theorem all_of_drop_zero {α : Type} {p : α → Bool} {xs : List α}
+    (h : (xs.drop 0).all p = true) : xs.all p = true := by
+  simpa using h
+
+private theorem all_drop_eq_nil {α : Type} {p : α → Bool} {xs : List α} {i : ℕ}
+    (hi : xs.length ≤ i) : (xs.drop i).all p = true := by
+  simp [List.drop_eq_nil_of_le hi]
+
+private theorem all_drop_of_take {α : Type} {p : α → Bool} {xs : List α} {i n j : ℕ}
+    (hj : i + n = j)
+    (h1 : ((xs.drop i).take n).all p = true)
+    (h2 : (xs.drop j).all p = true) :
+    (xs.drop i).all p = true := by
+  subst hj
+  have hsplit : (xs.drop i).take n ++ xs.drop (i + n) = xs.drop i := by
+    have hdrop : (xs.drop i).drop n = xs.drop (i + n) := by simp [List.drop_drop]
+    rw [← hdrop, List.take_append_drop]
+  rw [← hsplit, List.all_append, h1, h2]
+  rfl
+
 private theorem check25 : checked 25 rows25 := checked_of_rows (by decide +kernel)
-private theorem check49 : checked 49 rows49 := checked_of_rows (by decide +kernel)
+
+private theorem check49_0 : (((List.range 49).drop 0).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_1 : (((List.range 49).drop 7).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_2 : (((List.range 49).drop 14).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_3 : (((List.range 49).drop 21).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_4 : (((List.range 49).drop 28).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_5 : (((List.range 49).drop 35).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+private theorem check49_6 : (((List.range 49).drop 42).take 7).all (checkRow 49 rows49) = true := by decide +kernel
+
+private theorem check49 : checked 49 rows49 :=
+  checked_of_rows <| all_of_drop_zero <|
+    all_drop_of_take rfl check49_0 <| all_drop_of_take rfl check49_1 <|
+    all_drop_of_take rfl check49_2 <| all_drop_of_take rfl check49_3 <|
+    all_drop_of_take rfl check49_4 <| all_drop_of_take rfl check49_5 <|
+    all_drop_of_take rfl check49_6 <| all_drop_eq_nil (by simp)
 
 /-- Square-modulus angular lifts at the two small primes five and seven. -/
 theorem square_angular_lifts {p : ℕ} (hp : p=5 ∨ p=7) : Nonempty (AngularLifts ((p : ℤ)^2)) := by

@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.TernarySignatures
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SingletonPowers
 
 /-!
 # Eleven colours for two 3-adic coefficient valuation patterns
@@ -11,6 +13,7 @@ The two arguments are the second and third normalized coefficient units.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 
 @[expose] public section
 
@@ -453,9 +456,62 @@ private def tables : ℕ → ℕ → Table
 
 private def units : List ℕ := [1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20, 22, 23, 25, 26]
 
-set_option maxRecDepth 10000 in
+private theorem all_of_drop_zero {α : Type} {p : α → Bool} {xs : List α}
+    (h : (xs.drop 0).all p = true) : xs.all p = true := by
+  simpa using h
+
+private theorem all_drop_eq_nil {α : Type} {p : α → Bool} {xs : List α} {i : ℕ}
+    (hi : xs.length ≤ i) : (xs.drop i).all p = true := by
+  simp [List.drop_eq_nil_of_le hi]
+
+private theorem all_drop_of_take {α : Type} {p : α → Bool} {xs : List α} {i n j : ℕ}
+    (hj : i + n = j)
+    (h1 : ((xs.drop i).take n).all p = true)
+    (h2 : (xs.drop j).all p = true) :
+    (xs.drop i).all p = true := by
+  subst hj
+  have hsplit : (xs.drop i).take n ++ xs.drop (i + n) = xs.drop i := by
+    have hdrop : (xs.drop i).drop n = xs.drop (i + n) := by simp [List.drop_drop]
+    rw [← hdrop, List.take_append_drop]
+  rw [← hsplit, List.all_append, h1, h2]
+  rfl
+
+set_option maxRecDepth 10000
+
+private theorem check_8_0 : ((units.drop 0).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+private theorem check_8_1 : ((units.drop 3).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+private theorem check_8_2 : ((units.drop 6).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+private theorem check_8_3 : ((units.drop 9).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+private theorem check_8_4 : ((units.drop 12).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+private theorem check_8_5 : ((units.drop 15).take 3).all (fun C => check 8 C (tables 8 C)) = true := by decide +kernel
+
+private theorem check_17_0 : ((units.drop 0).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+private theorem check_17_1 : ((units.drop 3).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+private theorem check_17_2 : ((units.drop 6).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+private theorem check_17_3 : ((units.drop 9).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+private theorem check_17_4 : ((units.drop 12).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+private theorem check_17_5 : ((units.drop 15).take 3).all (fun C => check 17 C (tables 17 C)) = true := by decide +kernel
+
+private theorem check_tables_8 : units.all (fun C => check 8 C (tables 8 C)) = true :=
+  all_of_drop_zero <|
+    all_drop_of_take rfl check_8_0 <| all_drop_of_take rfl check_8_1 <|
+    all_drop_of_take rfl check_8_2 <| all_drop_of_take rfl check_8_3 <|
+    all_drop_of_take rfl check_8_4 <| all_drop_of_take rfl check_8_5 <|
+    all_drop_eq_nil (by decide)
+
+private theorem check_tables_17 : units.all (fun C => check 17 C (tables 17 C)) = true :=
+  all_of_drop_zero <|
+    all_drop_of_take rfl check_17_0 <| all_drop_of_take rfl check_17_1 <|
+    all_drop_of_take rfl check_17_2 <| all_drop_of_take rfl check_17_3 <|
+    all_drop_of_take rfl check_17_4 <| all_drop_of_take rfl check_17_5 <|
+    all_drop_eq_nil (by decide)
+
 private theorem check_tables : ([8, 17] : List ℕ).all (fun B =>
-    units.all fun C => check B C (tables B C)) = true := by decide +kernel
+    units.all fun C => check B C (tables B C)) = true := by
+  change (units.all (fun C => check 8 C (tables 8 C)) &&
+    (units.all (fun C => check 17 C (tables 17 C)) && true)) = true
+  rw [check_tables_8, check_tables_17]
+  rfl
 
 private lemma units_mem (n : Fin 27) (h : n.val % 3 ≠ 0) : n.val ∈ units := by
   have h' : ∀ n : Fin 27, n.val % 3 ≠ 0 → n.val ∈ units := by decide +kernel

@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.PairDivisibility
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourteenLower.DyadicSix
 
 /-!
 # Singleton prime powers in an eleven-colour obstruction

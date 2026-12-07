@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.ZMod.Units
 public import RadoBoundedness.SingletonTransversals
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourColours.Main
 
 /-!
 # Colouring from a section of reduction modulo a prime square

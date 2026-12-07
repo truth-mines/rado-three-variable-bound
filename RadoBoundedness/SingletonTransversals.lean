@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.ValuationBlocks
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FourteenLower.Replay
 
 /-!
 # Eleven colours from a section of the unit group modulo a prime cube

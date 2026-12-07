@@ -1,6 +1,8 @@
 module
 
 public import RadoBoundedness.AuxiliaryDigitCertificate
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.AuxiliaryPrime53
 
 /-! First-digit certificates for the auxiliary prime 61. -/
 

@@ -4,6 +4,8 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.Prime
 public import RadoBoundedness.SignedSectionArithmetic
 public import RadoBoundedness.SignedDigitTables
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.FiniteAngularLifts
 
 /-!
 # A bounded angular digit for large primes

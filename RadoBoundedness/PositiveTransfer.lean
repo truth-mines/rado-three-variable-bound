@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Topology.Sequences
 public import Mathlib.Tactic
 public import RadoBoundedness.Defs
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.SingletonFifthCompact
 
 /-!
 # Positive solutions from a finite obstruction allowing zero inputs

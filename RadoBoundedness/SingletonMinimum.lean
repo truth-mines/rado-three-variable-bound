@@ -2,6 +2,8 @@ module
 
 public import RadoBoundedness.CoefficientHeight
 public import RadoBoundedness.SingletonPowers
+-- Build-order serialization for bounded concurrent memory.
+import RadoBoundedness.TernarySignatureTables
 
 /-!
 # Minimum coefficient under the singleton divisibility constraint
