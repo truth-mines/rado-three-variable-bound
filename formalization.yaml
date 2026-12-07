@@ -1,29 +1,34 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Three-Variable Rado Boundedness (12-Colour Upper Bound and 4-Colour Bound for Coefficients <= 8)
+  name: Three-Variable Rado Boundedness (5 <= max minColours <= 12, 4-Colour Bound for |a_i| <= 8, and 11-Colour Obstructions)
   description: >-
-    Lean 4.35.0 formalization of two theorems on non-Rado homogeneous three-variable linear
-    equations a_0 x_0 + a_1 x_1 + a_2 x_2 = 0 (a : Fin 3 -> Z) over the positive integers:
-    (1) Every non-Rado equation admits a 12-colouring without monochromatic positive solutions
-    (avoidsColoring_twelve and minColours_le_twelve), halving the 2006 24-colour upper bound of
-    Jacob Fox and Daniel J. Kleitman (J. Combin. Theory Ser. A 113 (2006), 84-100, Theorem 2) and
-    narrowing the known range for Ben Green's Open Problem 21
-    (Green21.green_21.variants.fox_kleitman_sharp) from [4, 24] (previously [4, 16] in v1.0.0) to
-    [4, 12] with no small-case enumeration or brute-force search. Fox-Kleitman's Problem 1 concerns
-    the general threshold k(1, 3) in [4, 36] including inhomogeneous equations, whose upper bound 36
-    is unchanged. As an unformalized heuristic remark within the linear prime-by-prime
-    large-valuation framework, M = 12 is the exact degree-balance cutoff for prime-product
-    inequalities from the 3-fold circular p-adic lemmas (12/9 + 9/6 = 17/6 < 3 at M = 12 vs
-    12/8 + 8/5 = 31/10 > 3 at M = 11).
-    (2) Every non-Rado equation with nonzero coefficients satisfying 0 < |a_i| <= 8 admits a
-    4-colouring without monochromatic positive solutions (avoidsColoring_four_of_coeff_le_eight and
-    minColours_le_four_of_coeff_le_eight), proving that no such equation is 4-regular and extending
-    the 1 <= a, b, c <= 5 range of Chang, De Loera, and Wesley (2022, arXiv:2210.03262).
-    Backward-compatible 16-colour theorems (avoidsColoring_sixteen, minColours_le_sixteen) from
-    v1.0.0 are retained in Challenge.lean and comparator.json. The literature lower bound
-    minColours ![1, 2, -5] >= 4 (Guy 1994, E14, cited in Fox-Kleitman 2006) is an external
-    literature fact not formalized in Lean here.
+    Standalone Lean 4.35.0 formalization of four kernel-verified result families on non-Rado
+    homogeneous three-variable linear equations a_0 x_0 + a_1 x_1 + a_2 x_2 = 0 (a : Fin 3 -> Z)
+    over the positive integers, using only standard axioms [propext, Classical.choice, Quot.sound]:
+    (1) Uniform 12-colour upper bound: every non-Rado equation admits a 12-colouring without
+    monochromatic positive solutions (avoidsColoring_twelve, minColours_le_twelve), halving the
+    24-colour bound of Fox and Kleitman (2006, Theorem 2).
+    (2) Kernel-checked 4-regularity lower bound and [5, 6] bracket for x + 14y = 2z:
+    not_rado_one_fourteen_neg_two, minColours_one_fourteen_neg_two_ge_five, and
+    minColours_one_fourteen_neg_two_le_six prove inside Lean's kernel (by replaying a 21,241-clause
+    LRAT refutation into ordinary kernel proof terms and transferring to positive solutions via a
+    Golowich-style colour-focusing theorem, together with an explicit 6-colour dyadic colouring)
+    that ![1, 14, -2] is non-Rado and satisfies 5 <= minColours ![1, 14, -2] <= 6. This settles
+    affirmatively the question of Chang, De Loera, and Wesley (2022) whether any non-regular
+    homogeneous three-variable equation is 4-regular, and narrows Ben Green's Open Problem 21
+    (Green21.green_21.variants.fox_kleitman_sharp) to [5, 12] entirely inside Lean's kernel.
+    (3) Four colours for small coefficients: every non-Rado equation with nonzero coefficients
+    |a_i| <= 8 admits a 4-colouring (avoidsColoring_four_of_coeff_le_eight,
+    minColours_le_four_of_coeff_le_eight), extending Chang-De Loera-Wesley's non-4-regularity range
+    from 5 to 8.
+    (4) Arithmetic and structural obstructions to an 11-colour counterexample: eleven colours
+    suffice for every non-Rado triple of height <= 10^126 (all signs and shared primes), whenever
+    any pair gcd is <= 10^24 times the common gcd, whenever all three normalized pair gcds are
+    fourth-power-free, or whenever a primitive triple has every singleton prime exponent <= 8;
+    moreover, any non-Rado triple with minColours a > 11 yields a positive coprime abc sum x + y
+    with radical(x y (x + y))^17 < (x + y)^5 (abc quality > 17/5), so the explicit uniform abc
+    inequality (x + y)^5 <= radical(x y (x + y))^17 implies minColours a <= 11 universally.
   authors:
   - tomato414941
   license: MIT
@@ -43,13 +48,22 @@ sources:
   type: original-proof
   relationship: other
   note: >-
-    Halves Fox-Kleitman (2006)'s 24-colour upper bound to 12 colours (and improves v1.0.0's
-    16-colour bound by 4 colours) by combining three M = 12 prime-product inequalities (Q_sym,
-    Q_S12, Q_hi23) from 3-fold circular additive p-adic colourings with two-base product
-    logarithmic colourings (3 x 4 and 4 x 3), single-base k = 0 and two-sided k = 1 logarithmic
-    12-colourings, weighted AM-GM inequalities, and finite monotone rational box contradictions.
-    The observation that M = 12 is the exact degree-balance cutoff for prime-by-prime linear
-    inequalities from the 3-fold circular p-adic lemmas is an unformalized heuristic remark.
+    Halves Fox-Kleitman (2006)'s 24-colour upper bound to 12 colours by combining three M = 12
+    prime-product inequalities (Q_sym, Q_S12, Q_hi23) from 3-fold circular additive p-adic
+    colourings with two-base product logarithmic colourings (3 x 4 and 4 x 3), single-base k = 0
+    and two-sided k = 1 logarithmic 12-colourings, weighted AM-GM inequalities, and finite monotone
+    rational box contradictions. The degree-balance cutoff remark at M = 12 is unformalized.
+- title: >-
+    Kernel-verified 4-regularity and [5, 6] colour bracket for x + 14y = 2z
+  type: original-proof
+  relationship: other
+  note: >-
+    Establishes 5 <= minColours ![1, 14, -2] <= 6 entirely inside Lean's kernel. The lower bound
+    replays a committed 21,241-clause LRAT refutation on {1, ..., 2000} into ordinary kernel
+    theorem applications (FourteenLower/ClauseReplay.lean, Replay.lean, Bound.lean) and transfers
+    the zero-allowing augmented obstruction to positive solutions via a Hales-Jewett colour-focusing
+    theorem (PositiveTransfer.lean). The upper bound uses the explicit dyadic 6-colouring
+    (v_2(n) mod 3, u_2(n) mod 4) in FourteenLower/DyadicSix.lean.
 - title: >-
     4-colourability of all non-regular homogeneous three-variable linear equations with nonzero
     coefficients of absolute value at most 8
@@ -58,78 +72,135 @@ sources:
   note: >-
     Reduces all non-Rado equations with 0 < |a_i| <= 8 to 187 normalized coprime equations
     a x + b y = c z (1 <= a <= b <= 8, 1 <= c <= 8), verified exhaustively by coverCheck_eq_true
-    via kernel reduction (decide +kernel). Discharges 183 equations via p-adic class tables checked
-    by Lean's kernel against the proved soundness theorem padicColour_not_monochromatic, and 4
-    equations via digit-count colourings Nat.log R n mod M with R in {2, 3, 7}.
+    via decide +kernel. Discharges 183 equations via p-adic class tables checked by Lean's kernel
+    against padicColour_not_monochromatic, and 4 equations via digit-count colourings Nat.log R n
+    mod M with R in {2, 3, 7}.
+- title: >-
+    Structural and arithmetic obstructions to an 11-colour counterexample for three-variable Rado
+    boundedness (height > 10^126, abc quality > 17/5, pair gcd > 10^24 g, shared fourth powers,
+    and singleton ninth powers)
+  type: original-proof
+  relationship: other
+  note: >-
+    Combines two-scale logarithmic 11-colourings, prime-power angular/transversal and terminal
+    digit colourings, ternary signature tables, kernel-checked first-unit-digit certificates for
+    auxiliary primes through 79 (AuxiliaryUnitTiles.lean and AuxiliaryPrime43..79.lean via
+    decide +kernel), a finite minimum-coefficient sieve for s <= 6 (SmallMinimum.lean), and
+    quadratic pair-partition abc identities (QuadraticAbc.lean, CuspQuality.lean,
+    PairGcdHeight.lean, SharedCancellation.lean, SingletonCompensation.lean).
+- title: Studien zur Kombinatorik
+  authors:
+  - Richard Rado
+  year: 1933
+  id: https://doi.org/10.1007/BF01188632
+  location: https://doi.org/10.1007/BF01188632
+  type: paper
+  relationship: background
+  note: >-
+    Published in Math. Z. 36 (1933), 424-470. Characterizes partition-regular homogeneous linear
+    equations over the positive integers via Rado's columns condition (RadoCondition).
 - title: On Rado's boundedness conjecture
   authors:
   - Jacob Fox
   - Daniel J. Kleitman
   year: 2006
+  id: https://doi.org/10.1016/j.jcta.2005.07.004
   location: https://doi.org/10.1016/j.jcta.2005.07.004
   type: paper
   relationship: background
   note: >-
-    Published in J. Combin. Theory Ser. A 113 (2006), 84-100. Proves the 24-colour upper bound
-    for non-Rado three-variable homogeneous linear equations over the positive integers (and the
-    nonzero rationals, Theorem 2), poses Problem 1 for the general threshold k(1, 3) in [4, 36]
-    including inhomogeneous equations, and cites Guy's lower bound minColours ![1, 2, -5] >= 4
-    (Guy 1994, E14; Fox-Kleitman Section 1; not formalized here).
+    Published in J. Combin. Theory Ser. A 113 (2006), 84-100. Proves the 24-colour upper bound for
+    non-Rado three-variable homogeneous linear equations over the positive integers and nonzero
+    rationals (Theorem 2), poses Problem 1 for the general threshold k(1, 3) in [4, 36] including
+    inhomogeneous equations, and cites Guy's lower bound minColours ![1, 2, -5] >= 4 (Guy 1994,
+    E14, Section 1).
+- title: Resolving a Conjecture on Degree of Regularity of Linear Homogeneous Equations
+  authors:
+  - Noah Golowich
+  year: 2014
+  id: https://arxiv.org/abs/1404.3384
+  location: https://arxiv.org/abs/1404.3384
+  type: paper
+  relationship: background
+  note: >-
+    Preprint arXiv:1404.3384 (April 2014). Corollary 2.3 introduces the forward-shift
+    colour-focusing method transferring zero-allowing obstructions to positive monochromatic
+    solutions, adapted in RadoBoundedness/PositiveTransfer.lean via Mathlib's Hales-Jewett theorem.
+- title: Rado Numbers and SAT Computations
+  authors:
+  - Yuan Chang
+  - Jesús A. De Loera
+  - William J. Wesley
+  year: 2022
+  id: https://arxiv.org/abs/2210.03262
+  location: https://arxiv.org/abs/2210.03262
+  type: paper
+  relationship: background
+  note: >-
+    Preprint arXiv:2210.03262 (October 2022). Notes that it is unknown whether 24 is best possible
+    or whether any non-regular homogeneous three-variable equation is 4-regular, and shows that no
+    non-regular equation with 1 <= a, b, c <= 5 is 4-regular. Our theorems extend non-4-regularity
+    to 0 < |a_i| <= 8 and prove in Lean that x + 14y = 2z is 4-regular (5 <= minColours ![1, 14, -2]).
 - title: Ben Green's Open Problem 21 (Formal Conjectures)
   authors:
   - Ben Green
   location: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/GreensOpenProblems/21.lean
-  type: formalization
+  type: other
   relationship: background
   note: >-
     Defines Green21.RadoCondition and Green21.minColours and states both the 24-colour bound
     (Green21.green_21.variants.fox_kleitman) and the open sharp-constant problem
     (Green21.green_21.variants.fox_kleitman_sharp). Challenge.lean matches these definitions
     verbatim (up to the explicit (x i : Z) cast).
-- title: Rado Numbers and SAT Computations
+- title: >-
+    Halving the Fox-Kleitman Bound: Every Non-Regular Three-Variable Linear Equation Is Avoided by
+    Twelve Colors
   authors:
-  - Yuan Chang
-  - Jesus A. De Loera
-  - William J. Wesley
-  year: 2022
-  location: https://arxiv.org/abs/2210.03262
+  - Sai Smaran S B
+  year: 2026
+  location: https://hexagonmath.org/abs/2612.00228
   type: paper
   relationship: background
   note: >-
-    Preprint arXiv:2210.03262 (October 2022). Notes that it is not known whether 24 is the best
-    possible bound or whether any non-regular homogeneous three-variable equation is 4-regular, and
-    shows that no non-regular equation with 1 <= a, b, c <= 5 is 4-regular. Our Theorem 2 extends
-    this non-4-regularity range to 0 < |a_i| <= 8.
+    Contemporaneous independent preprint posted on Hexagon (hexagon:2612.00228v1, December 2, 2026;
+    one day after our v2.0.0 12-colour release on December 1, 2026) proving the uniform 12-colour
+    bound and a 9-colour bound for pairwise coprime equations. Recorded here for accurate
+    literature context; our formalization was developed independently.
 related_formalizations:
-- id: https://github.com/tomato414941/truth-mines/tree/967c5904d87203cc43a0052314321df785a93127/TruthMines/RadoBoundedness
-  relationship: upstream development
+- id: https://github.com/tomato414941/truth-mines/tree/f7e3e99d5a6c21b07b7503a9ab92c988dc60923a/TruthMines/RadoBoundedness
+  relationship: adapts
   note: >-
-    Upstream Lean formalization in the truth-mines repository (commit 967c590) containing both the
-    12-colour upper bound and the 4-colour small-coefficient bound, from which this standalone
-    Lean 4.35.0 module-system package was extracted and adapted for Palomar Comparator verification.
+    Upstream Lean development in tomato414941/truth-mines (commit f7e3e99d5a6c21b07b7503a9ab92c988dc60923a),
+    from which this standalone Lean 4.35.0 module-system package was extracted and adapted for
+    Palomar Registry Comparator verification.
+- id: https://github.com/google-deepmind/formal-conjectures
+  relationship: other
+  note: >-
+    Upstream open-problem statement file FormalConjectures/GreensOpenProblems/21.lean defining
+    Green21.RadoCondition and Green21.minColours, matched by Challenge.lean.
 - id: https://github.com/lefttosolve2/open-math-agents
-  relationship: related prior formalization
+  relationship: independent
   note: >-
-    Existing Lean formalization of Fox-Kleitman's 24-colour upper bound. Our package proves the
-    strictly stronger 12-colour upper bound (halving 24), with minColours_le_twentyFour included as
-    an immediate corollary in RadoBoundedness/MainBound.lean.
+    Independent Lean formalization of Fox-Kleitman's 24-colour upper bound. Our package proves the
+    strictly stronger 12-colour uniform bound together with the kernel-checked lower bound 5 and
+    11-colour obstruction theorems (with minColours_le_twentyFour retained in
+    RadoBoundedness/MainBound.lean).
 - id: https://github.com/yooeonwoo/green-open-problem-21-lean
-  relationship: related prior formalization
+  relationship: independent
   note: >-
-    Existing Lean formalization of Fox-Kleitman's 24-colour upper bound for Ben Green's Open
-    Problem 21. Our package proves the strictly stronger 12-colour upper bound (halving 24).
+    Independent Lean formalization of Fox-Kleitman's 24-colour upper bound for Ben Green's Open
+    Problem 21.
 status:
   scope: >-
-    Complete sorry-free Lean 4.35.0 formalization of all six compared theorems in Challenge.lean
-    (avoidsColoring_twelve, minColours_le_twelve, avoidsColoring_sixteen, minColours_le_sixteen,
-    avoidsColoring_four_of_coeff_le_eight, and minColours_le_four_of_coeff_le_eight) using only
-    standard axioms [propext, Classical.choice, Quot.sound], with kernel evaluation via decide
-    +kernel (no compiler-trust axioms such as Lean.ofReduceBool or Lean.trustCompiler), plus the corollaries
-    minColours_le_fifteen and minColours_le_twentyFour in RadoBoundedness/MainBound.lean. Does not
-    determine the exact sharp homogeneous bound in [4, 12], does not formalize the unformalized
-    heuristic remark on the M = 12 degree-balance cutoff, does not change the inhomogeneous upper
-    bound k(1, 3) <= 36 of Fox-Kleitman Problem 1, does not formalize Guy's lower bound
-    minColours ![1, 2, -5] >= 4, and does not address equations in four or more variables.
+    Complete sorry-free Lean 4.35.0 formalization of all thirteen compared theorems in
+    Challenge.lean using only standard axioms [propext, Classical.choice, Quot.sound], with kernel
+    evaluation via decide +kernel and in-kernel LRAT proof-term replay (no Lean.ofReduceBool,
+    Lean.trustCompiler, or external SAT oracle axioms). Does not determine the exact sharp
+    homogeneous bound in [5, 12], does not determine whether minColours ![1, 14, -2] equals 5 or 6,
+    does not prove minColours a <= 11 unconditionally, does not formalize the unformalized
+    degree-balance cutoff heuristic at M = 12, does not formalize external SAT/DRAT lower bounds
+    for 3x + 6y = 11z, does not change Fox-Kleitman's inhomogeneous upper bound k(1, 3) <= 36, and
+    does not address equations in four or more variables.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -141,79 +212,132 @@ automation:
   - method: agent
     models:
     - Gemini
-    - Claude Code
-    framework: Antigravity and Claude Code coding agents
+    - Claude
+    - GPT
+    framework: Antigravity, Claude Code, and Codex coding agents
     tool_setup: >-
-      AI-assisted proof construction, certificate search for |a_i| <= 8, Lean 4 formalization,
-      independent cross-vendor AI audits, and port to Lean 4.35.0 module syntax under human
-      supervision.
+      AI-assisted mathematical proof discovery, certificate and SAT/LRAT search (producing the
+      committed 21,241-clause LRAT refutation replayed into Lean kernel proof terms in
+      FourteenLower/Bound.lean and the finite p-adic/first-digit tables checked by decide +kernel),
+      Lean 4 formalization, cross-vendor AI audits, and Lean 4.35.0 module-system packaging under
+      human supervision.
   notes: >-
-    Proofs and Lean formalizations were developed in truth-mines under supervision of tomato414941,
-    independently audited across vendors (Claude Code audited the 12-colour bound and Gemini
-    audited the 4-colour small-coefficient bound), and ported to standalone Lean 4.35.0 module
-    syntax for Palomar Comparator verification.
+    All mathematical proofs, certificates, and Lean 4 modules were developed in
+    tomato414941/truth-mines under supervision of tomato414941, and ported to standalone Lean 4.35.0
+    module syntax for Palomar Comparator and independent second-kernel (con-ron) verification.
 fidelity:
   divergences: >-
     RadoCondition and minColours match Green21.RadoCondition and Green21.minColours in
     google-deepmind/formal-conjectures (FormalConjectures/GreensOpenProblems/21.lean) verbatim
-    with an explicit (x i : Z) cast. Fox and Kleitman (2006, Theorem 2) proved 24-colourability of
-    the positive integers and the nonzero rationals, whereas the logarithmic colourings in
-    ArchimedeanColoring.lean and FourColours/LogClass.lean colour the positive integers N_{>0},
-    matching Green21.minColours. AvoidsColoring witnesses are compared alongside minColours bounds
-    to rule out sInf vacuity directly.
+    with an explicit (x i : Z) cast. UniqueFactorizationMonoid.radical on N is Mathlib's standard
+    squarefree radical (Nat.radical_eq_prod_primeFactors: radical n = prod_{p in n.primeFactors} p).
+    Fox and Kleitman (2006, Theorem 2) coloured both the positive integers and the nonzero
+    rationals, whereas our logarithmic colourings colour the positive integers N_{>0}, matching
+    Green21.minColours. AvoidsColoring witnesses are compared alongside minColours upper bounds to
+    rule out Nat.sInf empty-set vacuity directly; for 5 <= minColours ![1, 14, -2] <= 6, Nat.sInf
+    empty = 0 is already ruled out by 5 <= minColours ![1, 14, -2]. In theorems dividing by
+    g = gcd(|a 0|, |a 1|, |a 2|), failure of RadoCondition ensures a 0 != 0, so g > 0 and division
+    is exact with no truncation.
 review:
   status: agent-reviewed
   reviewers:
-  - Claude Code independent cross-vendor audit of the 12-colour upper bound
-  - Gemini independent cross-vendor audit of the 4-colour small-coefficient bound
-  - Antigravity standalone Lean 4.35.0 packaging, type-equality, and axiom verification
+  - Cross-vendor AI audits (Claude, Gemini, and Codex) of definitions, proofs, and literature
+  - Standalone Lean 4.35.0 build, axiom, Comparator, and con-ron verification
   notes: >-
     No independent human mathematical peer review has been performed; tomato414941 supervised the
-    workflow as responsible author and maintainer. Independent cross-vendor AI reviews checked
-    definitions, quantifiers, proof soundness, zero-sorry status, standard axioms
-    [propext, Classical.choice, Quot.sound] (including absence of compiler-trust axioms on
-    kernel-evaluated certificates), and literature attribution including the unformalized status
-    of Guy's lower bound and the M = 12 degree-balance cutoff heuristic.
+    project as responsible author and maintainer. Mechanical verification checks all thirteen
+    Challenge declarations with Lean's kernel and Palomar's independent second kernel using only
+    standard axioms [propext, Classical.choice, Quot.sound].
 alignment:
   namespace: RadoBoundedness
   statements:
-  - source: Explicit 12-colouring avoiding monochromatic positive solutions for non-Rado three-variable linear equations
+  - source: Explicit 12-colouring avoiding monochromatic positive solutions for every non-Rado three-variable homogeneous equation
     lean: RadoBoundedness.avoidsColoring_twelve
     module: Challenge
     status: proved
     note: >-
-      Proves that for every a : Fin 3 -> Z failing RadoCondition a, there exists a 12-colouring
-      col : N -> Fin 12 with no monochromatic positive solution to sum_i a_i x_i = 0.
-  - source: Improved upper bound for Ben Green's Open Problem 21 / Fox-Kleitman (2006) Theorem 2 (halving 24 to 12 for homogeneous three-variable equations)
+      Exhibits col : N -> Fin 12 avoiding monochromatic positive solutions for every non-Rado
+      a : Fin 3 -> Z, ruling out Nat.sInf vacuity.
+  - source: Uniform 12-colour upper bound for Ben Green's Open Problem 21 / Fox-Kleitman (2006) Theorem 2
     lean: RadoBoundedness.minColours_le_twelve
     module: Challenge
     status: proved
     note: >-
-      Proves that for every a : Fin 3 -> Z failing RadoCondition a, minColours a <= 12.
-  - source: Backward-compatible 16-colour witnessing theorem from v1.0.0
-    lean: RadoBoundedness.avoidsColoring_sixteen
+      Proves minColours a <= 12 for every non-Rado a : Fin 3 -> Z, halving Fox-Kleitman's 24.
+  - source: Non-regularity of the witness equation x + 14y = 2z
+    lean: RadoBoundedness.not_rado_one_fourteen_neg_two
     module: Challenge
     status: proved
     note: >-
-      Immediate corollary of avoidsColoring_twelve retained for compatibility with v1.0.0.
-  - source: Backward-compatible 16-colour upper bound from v1.0.0
-    lean: RadoBoundedness.minColours_le_sixteen
+      Certifies that ![1, 14, -2] fails RadoCondition.
+  - source: Kernel-checked 4-regularity of x + 14y = 2z (minColours >= 5)
+    lean: RadoBoundedness.minColours_one_fourteen_neg_two_ge_five
     module: Challenge
     status: proved
     note: >-
-      Immediate corollary of minColours_le_twelve retained for compatibility with v1.0.0.
-  - source: Explicit 4-colouring avoiding monochromatic positive solutions for non-Rado three-variable equations with 0 < |a_i| <= 8
+      Proves 5 <= minColours ![1, 14, -2] in Lean's kernel by replaying a 21,241-clause LRAT
+      refutation and applying Golowich-style colour focusing, closing Green #21 to [5, 12] in Lean.
+  - source: Explicit 6-colour dyadic upper bound for x + 14y = 2z
+    lean: RadoBoundedness.minColours_one_fourteen_neg_two_le_six
+    module: Challenge
+    status: proved
+    note: >-
+      Proves minColours ![1, 14, -2] <= 6 via the 2-adic colouring (v_2(n) mod 3, u_2(n) mod 4),
+      pinning minColours ![1, 14, -2] in {5, 6}.
+  - source: Explicit 4-colouring for non-Rado three-variable equations with 0 < |a_i| <= 8
     lean: RadoBoundedness.avoidsColoring_four_of_coeff_le_eight
     module: Challenge
     status: proved
     note: >-
-      Proves that every a : Fin 3 -> Z with nonzero coefficients |a i| <= 8 failing RadoCondition a
-      admits a 4-colouring of N without monochromatic positive solutions.
-  - source: Non-4-regularity of all non-Rado homogeneous three-variable linear equations with 0 < |a_i| <= 8
+      Exhibits a 4-colouring avoiding monochromatic positive solutions for all non-Rado triples
+      with nonzero coefficients of absolute value at most 8.
+  - source: Non-4-regularity of all non-Rado homogeneous three-variable equations with 0 < |a_i| <= 8
     lean: RadoBoundedness.minColours_le_four_of_coeff_le_eight
     module: Challenge
     status: proved
     note: >-
-      Proves that every a : Fin 3 -> Z with nonzero coefficients |a i| <= 8 failing RadoCondition a
-      satisfies minColours a <= 4, extending Chang-De Loera-Wesley (2022)'s bound from 5 to 8.
-acknowledgements: Mathlib and the Lean 4 toolchain (Lean, Lake, Comparator).
+      Proves minColours a <= 4 for all non-Rado triples with 0 < |a_i| <= 8, extending
+      Chang-De Loera-Wesley (2022) from 5 to 8.
+  - source: Eleven colours suffice up to coefficient height 10^126
+    lean: RadoBoundedness.minColours_le_eleven_of_height_le_ten_pow_126
+    module: Challenge
+    status: proved
+    note: >-
+      Proves minColours a <= 11 for every non-Rado a : Fin 3 -> Z with (a i).natAbs <= 10^126
+      (all signs, orderings, and shared prime factors).
+  - source: An 11-colour counterexample forces a coprime positive abc triple of quality > 17/5
+    lean: RadoBoundedness.exists_abc_quality_gt_seventeen_fifths
+    module: Challenge
+    status: proved
+    note: >-
+      Proves that any non-Rado a : Fin 3 -> Z with 11 < minColours a yields coprime positive
+      integers x, y with radical(x * y * (x + y))^17 < (x + y)^5.
+  - source: Explicit uniform abc bound of quality 17/5 implies minColours a <= 11 universally
+    lean: RadoBoundedness.minColours_le_eleven_of_abc_seventeen_fifths
+    module: Challenge
+    status: proved
+    note: >-
+      Proves that if (x + y)^5 <= radical(x * y * (x + y))^17 holds for all coprime positive x, y,
+      then minColours a <= 11 for every non-Rado a : Fin 3 -> Z.
+  - source: Eleven colours suffice when some pair gcd is <= 10^24 times the common gcd
+    lean: RadoBoundedness.minColours_le_eleven_of_small_pair_gcd
+    module: Challenge
+    status: proved
+    note: >-
+      Proves minColours a <= 11 whenever some pair gcd of coefficients is at most 10^24 times the
+      overall gcd, with unrestricted coefficient height.
+  - source: Eleven colours suffice when all three normalized pair gcds are fourth-power-free
+    lean: RadoBoundedness.minColours_le_eleven_of_fourth_power_free_pair_gcds
+    module: Challenge
+    status: proved
+    note: >-
+      Proves minColours a <= 11 whenever no prime fourth power divides any pair gcd after dividing
+      out the common gcd, with unrestricted height and singleton exponents.
+  - source: Eleven colours suffice for primitive triples with all singleton prime exponents <= 8
+    lean: RadoBoundedness.minColours_le_eleven_of_ninth_power_free_singletons
+    module: Challenge
+    status: proved
+    note: >-
+      Proves minColours a <= 11 for every primitive non-Rado triple in which no prime dividing
+      exactly one coefficient divides it to the ninth power, with unrestricted shared prime powers.
+acknowledgements: Mathlib and the Lean 4 toolchain (Lean, Lake, Comparator, con-ron).

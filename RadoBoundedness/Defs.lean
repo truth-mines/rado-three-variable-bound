@@ -64,7 +64,7 @@ theorem avoidsColoring_iff_avoidsThree (a₁ a₂ a₃ : ℤ) (r : ℕ) :
     have h := hcol ![x, y, z] (by intro i; fin_cases i <;> assumption) (by
       intro i j
       fin_cases i <;> fin_cases j <;> dsimp
-      all_goals first | exact hxy | exact hxy.symm | exact hyz | exact hyz.symm |
+      all_goals first | rfl | exact hxy | exact hxy.symm | exact hyz | exact hyz.symm |
         exact hxy.trans hyz | exact (hxy.trans hyz).symm)
     simpa [Fin.sum_univ_three, add_assoc] using h
   · rintro ⟨col, hcol⟩

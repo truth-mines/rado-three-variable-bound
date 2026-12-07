@@ -36,7 +36,8 @@ namespace RadoBoundedness
 
 /-! ## Normalization helpers: coprimality and gcd permutations -/
 
-private lemma natAbs_ediv_gcd_coprime {a₁ a₂ a₃ : ℤ} (h₁ : a₁ ≠ 0) :
+/-- Dividing three coefficients by their common gcd yields a primitive representative. -/
+lemma natAbs_ediv_gcd_coprime {a₁ a₂ a₃ : ℤ} (h₁ : a₁ ≠ 0) :
     let g := Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs
     0 < g ∧
     a₁ = (g : ℤ) * (a₁ / (g : ℤ)) ∧
@@ -1505,7 +1506,7 @@ theorem minColours_le_twelve (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 12 :=
   minColours_le_of_avoids (avoidsColoring_twelve a ha)
 
-/-- Immediate corollary (`minColours a ≤ 15`). -/
+/-- Immediate corollary settling `RadoThreeVariableBoundFifteen` (`minColours a ≤ 15`). -/
 theorem minColours_le_fifteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 15 :=
   le_trans (minColours_le_twelve a ha) (by omega)

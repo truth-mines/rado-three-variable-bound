@@ -1,6 +1,6 @@
-# A 12-Colour Upper Bound for Three-Variable Rado Boundedness and 4-Colourability for Coefficients up to 8
+# Three-Variable Rado Boundedness (`5 ≤ max minColours ≤ 12`, `≤ 4` for `|aᵢ| ≤ 8`, and 11-Colour Obstructions)
 
-This note gives a self-contained mathematical proof of the two main results formalized in Lean 4 (`v4.35.0`) in this repository: a uniform 12-colour upper bound for all non-Rado homogeneous three-variable linear equations, and a 4-colour bound for all such equations with nonzero coefficients of absolute value at most 8. Each result is annotated with its Lean declaration name in `RadoBoundedness`.
+This note gives a mathematical account of the four kernel-verified result families formalized in Lean 4 (`v4.35.0`) in this repository: (1) a uniform 12-colour upper bound for all non-Rado homogeneous three-variable linear equations, (2) a kernel-checked 4-regularity lower bound and `[5, 6]` colour bracket for `x + 14y = 2z` (narrowing Ben Green's Open Problem 21 to `[5, 12]` inside Lean's kernel), (3) a 4-colour bound for all non-Rado equations with nonzero coefficients of absolute value at most 8, and (4) arithmetic and structural obstructions to an 11-colour counterexample (height `> 10^126`, abc quality `> 17/5`, pair gcd `> 10^24 g`, shared prime fourth powers, and singleton prime ninth powers). Each result is annotated with its Lean declaration name in `RadoBoundedness`.
 
 ---
 
@@ -19,9 +19,15 @@ $$\mathrm{minColours}(a) := \inf \{r \in \mathbb{N} : \mathrm{AvoidsColoring}(a,
 **Theorem 2** (*Lean:* `RadoBoundedness.avoidsColoring_four_of_coeff_le_eight`, `RadoBoundedness.minColours_le_four_of_coeff_le_eight`).
 *For every $a = (a_0, a_1, a_2) \in \mathbb{Z}^3$ with $0 < |a_i| \le 8$ for all $i \in \{0, 1, 2\}$ failing Rado's condition, there exists a $4$-colouring of $\mathbb{N}$ avoiding monochromatic positive solutions to $a_0 x_0 + a_1 x_1 + a_2 x_2 = 0$. In particular, $\mathrm{minColours}(a) \le 4$.*
 
-Fox and Kleitman (2006, Theorem 2) proved that every non-regular three-variable homogeneous linear equation avoids monochromatic solutions for some $24$-colouring of the positive integers (and even the nonzero rationals), giving $\mathrm{minColours}(a) \le 24$. Ben Green's Open Problem 21 (`Green21.green_21.variants.fox_kleitman_sharp`) asks for the sharp uniform upper bound on $\mathrm{minColours}(a)$ over homogeneous three-variable equations. Chang, De Loera, and Wesley (2022) noted that it is not known whether $24$ is best possible or whether any non-regular homogeneous three-variable equation is $4$-regular, and proved that no non-regular equation with $1 \le a, b, c \le 5$ is $4$-regular.
+**Theorem 3** (*Lean:* `RadoBoundedness.not_rado_one_fourteen_neg_two`, `RadoBoundedness.minColours_one_fourteen_neg_two_ge_five`, `RadoBoundedness.minColours_one_fourteen_neg_two_le_six`).
+*The triple $(1, 14, -2)$ fails Rado's condition, and the equation $x + 14y = 2z$ satisfies $5 \le \mathrm{minColours}(1, 14, -2) \le 6$. In particular, a $4$-regular non-Rado homogeneous three-variable linear equation exists.*
 
-Theorem 1 halves the $24$-colour upper bound and improves the $16$-colour bound of v1.0.0 by $4$ colours; it immediately implies $\mathrm{minColours}(a) \le 15$, $\mathrm{AvoidsColoring}(a, 16)$, $\mathrm{minColours}(a) \le 16$, and $\mathrm{minColours}(a) \le 24$ (*Lean:* `minColours_le_fifteen`, `avoidsColoring_sixteen`, `minColours_le_sixteen`, `minColours_le_twentyFour`). Combined with Guy's lower bound $\mathrm{minColours}(1, 2, -5) \ge 4$ (Guy, *Unsolved Problems in Number Theory*, 1994, E14, cited in Fox-Kleitman 2006, Section 1; an external literature fact not formalized in Lean here), Theorem 1 narrows the known range for the sharp homogeneous three-variable threshold from $[4, 24]$ to $[4, 12]$. By contrast, Fox-Kleitman's Problem 1 (Section 6.3) concerns the general threshold $k(1, 3) \in [4, 36]$ including inhomogeneous equations (with $36$ from their Theorem 3(1)), whose upper bound $36$ is not changed by our homogeneous result. Note also that our logarithmic colourings in Section 4 colour $\mathbb{N}_{>0}$ rather than $\mathbb{Q} \setminus \{0\}$, matching `Green21.minColours`. Theorem 2 extends the Chang-De Loera-Wesley non-4-regularity range from $5$ to $8$.
+**Theorem 4** (*Lean:* `RadoBoundedness.minColours_le_eleven_of_height_le_ten_pow_126`, `RadoBoundedness.exists_abc_quality_gt_seventeen_fifths`, `RadoBoundedness.minColours_le_eleven_of_abc_seventeen_fifths`, `RadoBoundedness.minColours_le_eleven_of_small_pair_gcd`, `RadoBoundedness.minColours_le_eleven_of_fourth_power_free_pair_gcds`, `RadoBoundedness.minColours_le_eleven_of_ninth_power_free_singletons`).
+*For every non-Rado triple $a \in \mathbb{Z}^3$, eleven colours suffice ($\mathrm{minColours}(a) \le 11$) if any of the following holds: (a) $\max_i |a_i| \le 10^{126}$; (b) some pair gcd satisfies $\gcd(|a_i|, |a_j|) \le 10^{24}\gcd(|a_0|,|a_1|,|a_2|)$; (c) all three pair gcds of the primitive normalized triple are fourth-power-free; or (d) $a$ is primitive and every prime dividing exactly one coefficient divides it to exponent at most $8$. Moreover, any non-Rado triple with $\mathrm{minColours}(a) > 11$ yields coprime positive integers $x, y$ with $\operatorname{rad}(xy(x+y))^{17} < (x+y)^5$ (abc quality $> 17/5 = 3.4$), so the explicit uniform abc inequality $(x+y)^5 \le \operatorname{rad}(xy(x+y))^{17}$ implies $\mathrm{minColours}(a) \le 11$ for all non-Rado $a \in \mathbb{Z}^3$.*
+
+Fox and Kleitman (2006, Theorem 2) proved $\mathrm{minColours}(a) \le 24$ over the positive integers and nonzero rationals. Ben Green's Open Problem 21 (`Green21.green_21.variants.fox_kleitman_sharp`) asks for the sharp uniform upper bound on $\mathrm{minColours}(a)$ over homogeneous three-variable equations. Chang, De Loera, and Wesley (2022) noted that it was unknown whether $24$ is best possible or whether any non-regular homogeneous three-variable equation is $4$-regular, and proved that no non-regular equation with $1 \le a, b, c \le 5$ is $4$-regular.
+
+Theorems 1 and 3 together narrow the sharp homogeneous threshold from $[4, 24]$ to $[5, 12]$ entirely inside Lean's kernel (independent of Guy's earlier lower bound $\mathrm{minColours}(1, 2, -5) \ge 4$). Sai Smaran S B (December 2, 2026, `hexagon:2612.00228v1`) independently proved the uniform $12$-colour upper bound and a $9$-colour bound for pairwise coprime equations. Fox-Kleitman's Problem 1 concerns the general threshold $k(1, 3) \in [4, 36]$ including inhomogeneous equations (with $36$ from their Theorem 3(1)), which is unchanged here. Note also that our logarithmic colourings colour $\mathbb{N}_{>0}$ rather than $\mathbb{Q} \setminus \{0\}$, matching `Green21.minColours`. Theorem 2 extends the Chang-De Loera-Wesley non-4-regularity range from $5$ to $8$.
 
 ---
 
@@ -238,34 +244,74 @@ Combining all 187 certificates (`certTriples_allFourGood`) completes the proof o
 
 ---
 
-## 7. Cross-reference table
+## 7. Proof of Theorem 3: 4-regularity and `[5, 6]` bracket for `x + 14y = 2z` (`PositiveTransfer.lean`, `FourteenLower/*.lean`)
 
-| Mathematical result | Lean file | Declaration (`RadoBoundedness.*`) |
-|---|---|---|
-| Core definitions and invariance | `RadoBoundedness/Defs.lean` | `RadoCondition`, `AvoidsColoring`, `minColours`, `AvoidsThree`, `NonRadoThree`, `avoidsThree_{neg,scale,swap₁₂,swap₂₃,swap₁₃,of_pos}` |
-| Lemma 3.1 (Cayley 3-colouring) | `RadoBoundedness/PadicColoring.lean` | `cayley_three_coloring` |
-| Lemma 3.2 (Greedy 4-colouring) | `RadoBoundedness/PadicColoring.lean` | `diff_graph_four_coloring` |
-| Lemma 3.3 (Circular modular gap) | `RadoBoundedness/PadicColoring.lean` | `circular_gap_ne`, `mod_ne_of_between`, `eq_of_add_mod_eq` |
-| Proposition 3.4 (Distinct $v_p$) | `RadoBoundedness/PadicColoring.lean` | `avoidsThree_of_distinct_vp` |
-| Proposition 3.5 (Two equal $v_p$) | `RadoBoundedness/PadicColoring.lean` | `avoidsThree_of_two_equal_vp` |
-| Proposition 3.6 (One positive $v_p$) | `RadoBoundedness/PadicColoring.lean` | `avoidsThree_of_one_pos_vp` |
-| Theorem 3.7 ($M = 12$ product inequalities) | `RadoBoundedness/PadicColoring.lean` | `prime_valuation_bounds_twelve`, `three_inequalities_of_not_avoids_twelve` |
-| Proposition 4.1 (Product 12-colourings) | `RadoBoundedness/ArchimedeanColoring.lean` | `avoidsThree_prod34_one_pos_two_neg`, `avoidsThree_prod43_one_pos_two_neg`, `avoidsThree_prod34_two_pos_one_neg`, `avoidsThree_prod34_alternating`, `avoidsThree_prod43_alternating`, `avoidsThree_prod34_alternating_swap` |
-| Proposition 4.2 (Alternating quadrant) | `RadoBoundedness/ArchimedeanColoring.lean` | `avoidsThree_arch12_alternating_box` |
-| Proposition 4.3 (2 pos, 1 neg, $D \ge 5/4$) | `RadoBoundedness/ArchimedeanColoring.lean` | `avoidsThree_arch12_two_pos_large_neg` |
-| Section 5 (Remaining regime contradictions) | `RadoBoundedness/MainBound.lean` | `contra_two_pos_subadditive_neg_twelve`, `contra_one_pos_two_neg_twelve`, `contra_two_pos_superadditive_neg_twelve`, `contra_alternating_small_lower_ratio_twelve`, `contra_alternating_small_upper_ratio_twelve` |
-| Theorem 1 and corollaries ($\le 12, 15, 16, 24$) | `RadoBoundedness/MainBound.lean` | `avoidsColoring_twelve`, `minColours_le_twelve`, `minColours_le_fifteen`, `avoidsColoring_sixteen`, `minColours_le_sixteen`, `minColours_le_twentyFour` |
-| Section 6.2 ($p$-adic class soundness) | `RadoBoundedness/FourColours/PadicClass.lean` | `padicCheck`, `padicColour_not_monochromatic`, `fourGood_of_padicCheck` |
-| Section 6.3 (4 digit-count colourings) | `RadoBoundedness/FourColours/LogClass.lean` | `fourGood_3_6_1`, `fourGood_7_8_1`, `fourGood_1_2_6`, `fourGood_1_8_3` |
-| 187 normalized certificates | `RadoBoundedness/FourColours/Certificates.lean` | `certTriples`, `certTriples_allFourGood` |
-| Theorem 2 ($\le 4$ for $|a_i| \le 8$) | `RadoBoundedness/FourColours/Main.lean` | `coverCheck_eq_true`, `avoidsColoring_four_of_coeff_le_eight`, `minColours_le_four_of_coeff_le_eight` |
+### 7.1 Colour-focusing transfer from augmented obstructions (`PositiveTransfer.lean`)
+
+Fix positive integers $a, b, c$ and a bound $R \ge 1$. An **augmented solution** on $\{0, \dots, R\}$ under an $r$-colouring $f : \mathbb{N} \to \mathrm{Fin}\,r$ (`PositiveTransfer.AugmentedSolution`) is a triple $(x, y, z)$ with $0 < z \le R$, $0 \le x, y \le R$, $ax + by = cz$, and $f(x) = f(z)$ whenever $x > 0$ and $f(y) = f(z)$ whenever $y > 0$. An **augmented witness** (`PositiveTransfer.AugmentedWitness`) states that every $r$-colouring admits an augmented solution on $\{0, \dots, R\}$.
+
+Adapting the forward-shift colour-focusing method of Golowich (2014, Corollary 2.3), we prove (`PositiveTransfer.exists_dilate_without_augmented`, `PositiveTransfer.not_avoidsThree_of_augmented`) that if $f$ avoids all positive monochromatic solutions to $ax + by = cz$, then some positive dilate $n \mapsto f(Dn)$ avoids all augmented solutions on $\{0, \dots, R\}$:
+- By Mathlib's Hales-Jewett theorem (`Combinatorics.Line.exists_mono_in_high_dimension`), every finite colouring of $\mathbb{N}$ contains bounded monochromatic arithmetic progressions (`bounded_progression`).
+- Lifting $f$ to the product colouring $n \mapsto (i \mapsto f(i n))$ on $\{0, \dots, R\}$ yields $A, d > 0$ such that $f(i(A + j d)) = f(i A)$ for all $i \le R$ and $j \le T \max(a, b) R!$.
+- Setting $U = R!\, d$, an augmented solution $(x, y, z)$ for $i \mapsto f(i A)$ with colour $\mathrm{red} := f(z A)$ has $f(i A + l U) = \mathrm{red}$ for all $l \le T \max(a, b)$ and $1 \le i \le R$ with $f(i A) = \mathrm{red}$.
+- If $x = 0$ (so $by = cz$), then for $1 \le t \le T$ the positive triple $(c U t,\; y A,\; z A + t a U)$ satisfies $a(c U t) + b(y A) = c(z A + t a U)$, forcing $f(c U t) \neq \mathrm{red}$; similarly if $y = 0$, while $x, y > 0$ immediately contradicts positive-solution avoidance.
+- Iterating `palette` removes one colour at each step, contradicting the finite palette size $r$ after $r + 1$ steps.
+
+Together with `avoidsColoring_twelve` (ensuring the `Nat.sInf` set is nonempty), `PositiveTransfer.lt_minColours_of_augmented` yields $r < \mathrm{minColours}(a, b, -c)$.
+
+### 7.2 Kernel replay of the finite LRAT refutation (`FourteenLower/{ClauseReplay,Model,Replay,Bound}.lean`)
+
+For $x + 14y = 2z$, any 4-colouring avoiding augmented solutions on $\{0, \dots, 2000\}$ must give $1, 2, 14$ three distinct colours (from $(2, 0, 1)$, $(14, 1, 14)$, $(0, 2, 14)$); renaming those colours to $0, 1, 2$ produces a `FourteenLower.Model` (`augmented_of_no_model`). On the $7$-smooth vertex set $\{2^i 3^j 5^k 7^l \le 2000 : i, j, k, l < 5\}$, the committed 21,241-clause text certificate `RadoBoundedness/FourteenLower/four-colour-refutation.lrat` gives a reverse-unit-propagation (RUP) refutation.
+
+At elaboration time, `replay_fourteen` (`FourteenLower/Replay.lean`, `ClauseReplay.lean`) constructs an ordinary kernel theorem for each input and derived clause by unit propagation using only `Model.option`, `Model.edge` (with `Eq.refl` on `decide` for each equation instance), and `Classical.byContradiction`. Lean's kernel and Palomar's independent second kernel verify all derived clause proof terms directly, yielding `noFourteenModel : Model → False` and hence `minColours_one_fourteen_neg_two_ge_five : 5 ≤ minColours ![1, 14, -2]` using only `[propext, Classical.choice, Quot.sound]`.
+
+### 7.3 Explicit 6-colour dyadic upper bound (`FourteenLower/DyadicSix.lean`)
+
+Writing each positive integer $n = 2^v u$ with $u$ odd, define `dyadicSix n` to record $(v \bmod 3,\; u \bmod 4) \in \mathrm{Fin}\,6$. For any positive solution $x + 14y = 2z$ with $x = 2^i u$, $y = 2^j v$, $z = 2^k w$, we have $2^i u + 2^{j+1}(7v) = 2^{k+1} w$. If all three share a colour, then $i \equiv j \equiv k \pmod 3$ and $u \equiv v \equiv w \pmod 4$. By `padic_three_cases`, the minimum of $\{i, j+1, k+1\}$ must occur at least twice; the only modularly compatible case is $j + 1 = k + 1 < i$, forcing $i \ge j + 2$ and $4 \cdot 2^{i-j-2} u + 7v = w$, which contradicts $v \equiv w \pmod 4$ since $7v \equiv 3v \not\equiv v \pmod 4$ (`dyadicSix_avoids`, `minColours_one_fourteen_neg_two_le_six`). $\blacksquare$
 
 ---
 
-## 8. References and verification note
+## 8. Proof of Theorem 4: obstructions to an 11-colour counterexample
 
-- J. Fox and D. J. Kleitman, *On Rado's boundedness conjecture*, J. Combin. Theory Ser. A **113** (2006), 84-100. [DOI: 10.1016/j.jcta.2005.07.004](https://doi.org/10.1016/j.jcta.2005.07.004)
+Write a primitive mixed-sign non-Rado equation in ordered form as $a x + b y = c z$ with $0 < a \le b$, $c > 0$, $\gcd(a, b, c) = 1$, and signed triple $(a, b, -c)$. Put $H := \max(b, c)$, $Z := |abc|$, and $S := |(a+b)(a-c)(b-c)(a+b-c)|$.
+
+1. **Two-scale logarithmic 11-colourings and finite minimum sieve (`TwoScaleEleven.lean`, `CoefficientHeight.lean`, `SmallMinimum.lean`):** Two-scale logarithmic partitions force $H^{11} \le 40^{11} \min(a, c)^{29}$ (`coefficient_height_of_not_avoids_eleven`), and in the remaining real region either the compact bound $S^3 \le 59 Z^4$ holds or the cusp estimate $a S^{12} \le 172^4 c Z^{16}$ holds (`compact_or_fourth_power_ratio`). The kernel-checked finite sieve (`SmallMinimum.lean`) excludes every primitive equation with $\min(a, c) \le 6$.
+2. **Local prime-power colourings and auxiliary primes through 79 (`SparseAngularDigits.lean`, `FiniteAngularLifts.lean`, `TerminalCarryTable.lean`, `TerminalAngularLifts.lean`, `TernarySignatureTables.lean`, `AuxiliaryDigitCertificate.lean`, `AuxiliaryUnitTiles.lean`, `AuxiliaryPrime43..79.lean`):**
+   - For primes $p \ge 7$ dividing a single coefficient to order $d$, angular digit lifts yield 11 colours whenever $3e \le 2d$, where $e$ is the valuation of the opposite pair sum (`SparseAngularDigits.lean`). At $p = 3$ and $p = 5$, keeping $k = 2$ and $k = 1$ extra terminal base-$p$ digits (`TerminalCarryTable.lean` checked via `decide +kernel`, `TerminalAngularLifts.lean`) gives 11 colours whenever $3(e + k) \le 2d$, bounding the local denominator loss at $3$ and $5$ by a fixed constant.
+   - First-unit-digit colourings (`AuxiliaryUnitTiles.lean` for $p \le 41$, and kernel-checked projective orbit tables `AuxiliaryPrime43.lean` through `AuxiliaryPrime79.lean` via `decide +kernel`) force every prime $p \le 79$ to divide $Z S$, hence $79\# \mid Z S$ (`QuadraticAbc.primorial_seventy_nine_dvd`).
+   - Combining all primes gives the terminal divisor estimate `SubsetSumRadical.terminal_divisor_budget`: for every squarefree $m \mid Z S$,
+     $$2 m Z^4 \mid 3^{11} 5^5 S^3.$$
+3. **Height $> 10^{126}$ and abc quality $> 17/5$ (`TerminalCusp.lean`, `QuadraticAbc*.lean`, `CuspQuality.lean`):** Taking $m = 41\#$ excludes the compact case $S^3 \le 59 Z^4$; in the cusp $a S^{12} \le 172^4 c Z^{16}$, taking $m = 79\#$ yields $c > 10^{79} a$ (`aspect_ratio_of_not_avoids_eleven`). Combined with $H^{11} \le 40^{11} a^{29}$, this forces $H > 10^{126}$ and $\operatorname{rad}(Z S)^{116} \le 10^{1260} H^{18}$ (`cusp_bounds`), giving `minColours_le_eleven_of_height_le_ten_pow_126`. Partitioning the zero-sum quadruple $(a, b, -c, -(a+b-c))$ into two pairs in all three ways produces a coprime positive sum $x + y = K$ with $H^{10} \le 4^{15} K^{12}$ and $\operatorname{rad}(xyK) \mid Z S$ (`QuadraticAbc.exists_abc_with_radical`), which yields $\operatorname{rad}(xyK)^{17} < K^5$ (`exists_abc_quality_gt_seventeen_fifths`, `minColours_le_eleven_of_abc_seventeen_fifths`).
+4. **Pair gcd $> 10^{24}$ and shared fourth powers (`PairDivisibility.lean`, `PairGcdHeight.lean`, `SharedCancellation.lean`):** For each permutation $(u, v, w)$ of the signed coefficients with $G = \gcd(|v|, |w|)$, local divisibility gives $|u|^3 |vw|^5 \mid G^{10} |(u+v)(u+w)|^3 |u+v+w|^5$, while the two-scale bounds in the cusp give $H^2 \le 73728 g^{10}$ for the least pair gcd $g$ (`PairGcdHeight.height_le`). Since $H > 10^{126}$, every pair gcd exceeds $10^{24}$ (`minColours_le_eleven_of_small_pair_gcd`). Furthermore, if no shared prime satisfies $8 d < 3 v_p(u + v) \le 11 d / 4$ (which has no integer solution for $d \le 3$), the extra valuation surplus at shared primes contradicts `79#` in the cusp (`SharedCancellation.lean`, `minColours_le_eleven_of_fourth_power_free_pair_gcds`).
+5. **Singleton prime exponents $\le 8$ (`SingletonCubeBound.lean`, `SingletonFifth*.lean`, `SingletonCompensation.lean`):** Combining the singleton-cube transversal colouring (`SignedSectionArithmetic`, `SignedUnitSection`, `SingletonTransversals`, `SingletonTransversalTables`), the sixth-power lifts at $p = 5, 7$ (`FiniteAngularLifts`), and the dyadic angular colouring (`EvenAngularColoring`), the only exception to $5d \le 7e$ for singleton orders $d \le 8$ is $(p, d, e) = (3, 6, 4)$, whose loss of $3^{24}$ is absorbed by the three shared primes and dyadic valuation in the cusp and compact estimates (`SingletonCompensation.lean`, `minColours_le_eleven_of_ninth_power_free_singletons`). $\blacksquare$
+
+---
+
+## 9. Cross-reference table
+
+| Mathematical result | Lean file | Declaration (`RadoBoundedness.*`) |
+|---|---|---|
+| Core definitions and invariance | `RadoBoundedness/Defs.lean` | `RadoCondition`, `AvoidsColoring`, `minColours`, `AvoidsThree`, `NonRadoThree` |
+| 3-fold circular $p$-adic lemmas and $M = 12$ inequalities | `RadoBoundedness/PadicColoring.lean` | `cayley_three_coloring`, `diff_graph_four_coloring`, `avoidsThree_of_{distinct,two_equal,one_pos}_vp`, `three_inequalities_of_not_avoids_twelve` |
+| Product and two-sided logarithmic 12-colourings | `RadoBoundedness/ArchimedeanColoring.lean` | `avoidsThree_prod{34,43}_*`, `avoidsThree_arch12_*` |
+| Theorem 1 ($\le 12$) and corollaries | `RadoBoundedness/MainBound.lean` | `avoidsColoring_twelve`, `minColours_le_twelve`, `minColours_le_{fifteen,sixteen,twentyFour}` |
+| Theorem 2 ($\le 4$ for $|a_i| \le 8$) | `RadoBoundedness/FourColours/*.lean` | `padicColour_not_monochromatic`, `certTriples_allFourGood`, `avoidsColoring_four_of_coeff_le_eight`, `minColours_le_four_of_coeff_le_eight` |
+| Colour-focusing transfer | `RadoBoundedness/PositiveTransfer.lean` | `exists_dilate_without_augmented`, `lt_minColours_of_augmented` |
+| Theorem 3 ($5 \le \mathrm{minColours}(1,14,-2) \le 6$) | `RadoBoundedness/FourteenLower/{ClauseReplay,Model,Replay,Bound,DyadicSix}.lean` | `not_rado_one_fourteen_neg_two`, `minColours_one_fourteen_neg_two_ge_five`, `minColours_one_fourteen_neg_two_le_six` |
+| Theorem 4a (Height $\le 10^{126}$ and abc quality $> 17/5$) | `RadoBoundedness/CuspQuality.lean`, `Solution.lean` | `minColours_le_eleven_of_height_le_ten_pow_126`, `exists_abc_quality_gt_seventeen_fifths`, `minColours_le_eleven_of_abc_seventeen_fifths` |
+| Theorem 4b (Pair gcd $\le 10^{24} g$) | `RadoBoundedness/PairGcdHeight.lean` | `minColours_le_eleven_of_small_pair_gcd` |
+| Theorem 4c (Fourth-power-free pair gcds) | `RadoBoundedness/SharedCancellation.lean` | `minColours_le_eleven_of_fourth_power_free_pair_gcds` |
+| Theorem 4d (Singleton prime exponents $\le 8$) | `RadoBoundedness/SingletonCompensation.lean`, `Solution.lean` | `minColours_le_eleven_of_ninth_power_free_singletons` |
+
+---
+
+## 10. References and verification note
+
+- R. Rado, *Studien zur Kombinatorik*, Math. Z. **36** (1933), 424–470. [DOI: 10.1007/BF01188632](https://doi.org/10.1007/BF01188632)
+- J. Fox and D. J. Kleitman, *On Rado's boundedness conjecture*, J. Combin. Theory Ser. A **113** (2006), 84–100. [DOI: 10.1016/j.jcta.2005.07.004](https://doi.org/10.1016/j.jcta.2005.07.004)
+- N. Golowich, *Resolving a Conjecture on Degree of Regularity of Linear Homogeneous Equations*, arXiv:1404.3384 (2014). [arXiv:1404.3384](https://arxiv.org/abs/1404.3384)
 - Y. Chang, J. A. De Loera, and W. J. Wesley, *Rado Numbers and SAT Computations*, arXiv:2210.03262 (2022). [arXiv:2210.03262](https://arxiv.org/abs/2210.03262)
 - B. Green, *Open Problem 21*, formalized in `google-deepmind/formal-conjectures` (`FormalConjectures/GreensOpenProblems/21.lean`).
+- Sai Smaran S B, *Halving the Fox-Kleitman Bound: Every Non-Regular Three-Variable Linear Equation Is Avoided by Twelve Colors*, `hexagon:2612.00228v1` (December 2, 2026). [hexagon:2612.00228v1](https://hexagonmath.org/abs/2612.00228)
 
-**Verification and disclosure.** The complete formalization in `Challenge.lean`, `Solution.lean`, `RadoBoundedness/*.lean`, and `RadoBoundedness/FourColours/*.lean` compiles sorry-free under Lean `v4.35.0` using only the standard axioms (`propext`, `Quot.sound`, `Classical.choice`) and is configured for multi-kernel verification via Palomar Comparator (`comparator.json`). The proofs and Lean formalization were developed with AI assistance under human supervision and audited independently across vendors (Claude Code for the 12-colour bound and Gemini for the 4-colour small-coefficient bound); they have not yet undergone independent human mathematical peer review.
+**Verification and disclosure.** The complete formalization in `Challenge.lean`, `Solution.lean`, `RadoBoundedness.lean`, and `RadoBoundedness/` compiles sorry-free under Lean `v4.35.0` using only the standard axioms (`propext`, `Quot.sound`, `Classical.choice`) and is configured for multi-kernel verification via Palomar Comparator (`comparator.json`). The proofs, certificates, and Lean formalization were developed with AI assistance under human supervision of `tomato414941` and audited across AI models; they have not undergone independent human mathematical peer review.

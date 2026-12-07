@@ -4,10 +4,17 @@
   "theorem_names": [
     "RadoBoundedness.avoidsColoring_twelve",
     "RadoBoundedness.minColours_le_twelve",
-    "RadoBoundedness.avoidsColoring_sixteen",
-    "RadoBoundedness.minColours_le_sixteen",
+    "RadoBoundedness.not_rado_one_fourteen_neg_two",
+    "RadoBoundedness.minColours_one_fourteen_neg_two_ge_five",
+    "RadoBoundedness.minColours_one_fourteen_neg_two_le_six",
     "RadoBoundedness.avoidsColoring_four_of_coeff_le_eight",
-    "RadoBoundedness.minColours_le_four_of_coeff_le_eight"
+    "RadoBoundedness.minColours_le_four_of_coeff_le_eight",
+    "RadoBoundedness.minColours_le_eleven_of_height_le_ten_pow_126",
+    "RadoBoundedness.exists_abc_quality_gt_seventeen_fifths",
+    "RadoBoundedness.minColours_le_eleven_of_abc_seventeen_fifths",
+    "RadoBoundedness.minColours_le_eleven_of_small_pair_gcd",
+    "RadoBoundedness.minColours_le_eleven_of_fourth_power_free_pair_gcds",
+    "RadoBoundedness.minColours_le_eleven_of_ninth_power_free_singletons"
   ],
   "definition_names": [],
   "permitted_axioms": [

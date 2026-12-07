@@ -1,6 +1,6 @@
 {
-  "title": "Three-Variable Rado Boundedness (12-Colour Upper Bound and 4-Colour Bound for Coefficients <= 8 in Lean 4)",
-  "description": "Machine-checked Lean 4.35.0 formalization and self-contained mathematical proof (PROOF.md) establishing two results on non-Rado homogeneous three-variable linear equations a_0 x_0 + a_1 x_1 + a_2 x_2 = 0 over the positive integers: (1) every such equation admits a 12-colouring avoiding monochromatic solutions (minColours a <= 12), halving the 24-colour bound of Fox and Kleitman (2006, Theorem 2); and (2) every such equation with nonzero coefficients of absolute value at most 8 admits a 4-colouring (minColours a <= 4), extending the range of Chang, De Loera, and Wesley (2022) from 5 to 8. Verified using only standard Lean axioms.",
+  "title": "Three-Variable Rado Boundedness in Lean 4: 5 <= max minColours <= 12, 4-Colourability up to |a_i| <= 8, and 11-Colour Obstructions",
+  "description": "Machine-checked Lean 4.35.0 formalization establishing four theorem groups on non-Rado homogeneous three-variable linear equations a_0 x_0 + a_1 x_1 + a_2 x_2 = 0 over the positive integers: (1) every such equation admits a 12-colouring avoiding monochromatic solutions (minColours a <= 12), halving Fox and Kleitman's 2006 bound of 24; (2) x + 14y = 2z is non-Rado and satisfies 5 <= minColours ![1, 14, -2] <= 6 entirely inside Lean's kernel via a replayed 21,241-clause LRAT refutation, colour focusing, and an explicit 6-colour dyadic colouring, narrowing Ben Green's Open Problem 21 to [5, 12]; (3) every non-Rado equation with 0 < |a_i| <= 8 admits a 4-colouring (minColours a <= 4), extending Chang, De Loera, and Wesley (2022) from 5 to 8; and (4) eleven colours suffice up to height 10^126, whenever any pair gcd is <= 10^24 times the common gcd, whenever all normalized pair gcds are fourth-power-free, or whenever every singleton prime of a primitive triple has exponent <= 8, while any 11-colour counterexample forces a coprime positive abc triple of quality > 17/5. Verified using only standard Lean axioms.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -14,13 +14,24 @@
     "Ramsey theory",
     "Rado's boundedness conjecture",
     "Fox-Kleitman",
+    "abc conjecture",
     "combinatorics"
   ],
   "related_identifiers": [
     {
+      "identifier": "10.1007/BF01188632",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
       "identifier": "10.1016/j.jcta.2005.07.004",
       "relation": "cites",
       "scheme": "doi"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/1404.3384",
+      "relation": "cites",
+      "scheme": "url"
     },
     {
       "identifier": "https://arxiv.org/abs/2210.03262",
